@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSC262 Artificial Intelligence</title>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main class="home">
+  <h1>Artificial Intelligence</h1>
+  <p class="intro">Study notes for CSC262, organised by unit. Open a topic to read it, and tick it off when you are done.</p>
+  <section class="progress" aria-label="Your progress">
+    <div class="figures"><strong id="pct">0%</strong><span id="tally"></span></div>
+    <div id="meter" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bar"></div></div>
+    <div class="actions"><a class="primary" id="continue" href="#units" hidden></a><button type="button" id="export">Export progress</button><button type="button" id="import">Import progress</button><button type="button" id="reset">Clear ticks</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+    <p id="msg" role="status">Your ticks are saved in this browser only. Export them to move to another device.</p>
+    <p class="note" id="storage-warning" hidden>This browser is blocking storage, so your ticks will be lost when you close the page.</p>
+  </section>
+  <div id="units"></div>
+  <section class="unit"><div class="unit-head"><p>Before the exam</p><h2>Revision</h2></div><ul><li class="topic"><div><h3><a href="revision.html">Revision and practice problems</a></h3><p>Key formulas, algorithms side by side, and worked problems from every unit.</p></div></li></ul></section>
+</main>
+<script src="assets/syllabus.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

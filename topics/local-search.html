@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local search</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="local-search">
+<div class="page">
+<main>
+<h1>Local search</h1>
+<p class="lead">Sometimes the path does not matter, only the final arrangement. Local search keeps one state and keeps improving it.</p>
+
+<section id="hill-climbing">
+<h2>Hill climbing</h2>
+<p>To place 8 queens so that none attack each other, nobody cares in which order you placed them. For problems like this, keep a single <strong>current state</strong> and look at its <strong>neighbours</strong>, the states one small change away. An <strong>objective function</strong> says how good each state is.</p>
+<p><strong>Steepest-ascent hill climbing</strong> moves to the best neighbour and stops when no neighbour is better. It uses almost no memory, but it can get stuck:</p>
+<ul><li><strong>Local maximum:</strong> a peak that is lower than the highest one.</li><li><strong>Plateau:</strong> a flat area where all neighbours look the same.</li><li><strong>Ridge:</strong> a narrow rise where every single step goes down, although a combination of steps would go up.</li></ul>
+<figure><div id="local-viz"></div><figcaption>Height is the objective function. Where you start decides which peak hill climbing reaches. The faint dots show recent positions.</figcaption></figure>
+<div class="example">
+<h3>Example: 4 queens</h3>
+<p>Put one queen in each column and write the rows as a list. The score is the number of attacking pairs, so lower is better and 0 is a solution.</p>
+<p>State [2, 4, 1, 1] has one attacking pair: the third and fourth queens are both in row 1. Move the fourth queen:</p>
+<div class="scroll"><table><thead><tr><th>Row of 4th queen</th><th>Attacking pairs</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td></tr>
+<tr><td>2</td><td>3</td></tr>
+<tr><td>3</td><td>0</td></tr>
+<tr><td>4</td><td>1</td></tr>
+</tbody></table></div>
+<p>Choose row 3. State [2, 4, 1, 3] has no attacks, so it is a solution.</p>
+</div>
+<p><strong>Random-restart hill climbing</strong> runs again from new random states and keeps the best result. If one run succeeds with probability <span class="m">p</span>, you need <span class="m">1/p</span> runs on average. For 8 queens, steepest ascent succeeds in about 14% of runs, so about <span class="m">1/0.14 \approx 7</span> runs are enough.</p>
+</section>
+
+<section id="annealing">
+<h2>Simulated annealing</h2>
+<p>Hill climbing never goes down, so it cannot leave a local maximum. <strong>Simulated annealing</strong> sometimes accepts a worse move, often at first and rarely later. The name comes from cooling metal slowly so that it settles into a strong structure.</p>
+<ol><li>Pick a <em>random</em> neighbour.</li><li>If it is better, move there.</li><li>If it is worse by <span class="m">\Delta E</span> (a negative number), move there with probability <span class="m">e^{\Delta E / T}</span>.</li><li>Lower the temperature <span class="m">T</span> a little and repeat.</li></ol>
+<div class="example">
+<h3>Example: accepting a move that is worse by 5</h3>
+<div class="scroll"><table><thead><tr><th>Temperature</th><th>Probability <span class="m">e^{-5/T}</span></th><th>Behaviour</th></tr></thead><tbody>
+<tr><td>50</td><td>0.905</td><td>Wanders almost freely</td></tr>
+<tr><td>10</td><td>0.607</td><td>Accepts most bad moves</td></tr>
+<tr><td>2</td><td>0.082</td><td>Mostly climbs</td></tr>
+<tr><td>1</td><td>0.007</td><td>Almost pure hill climbing</td></tr>
+</tbody></table></div>
+</div>
+<p>If the temperature falls slowly enough, the chance of ending at the best state approaches 1. In practice we cool faster and accept some failures. With the settings in the demonstration above, about two runs in three reached the highest peak from x = 8, while hill climbing from there never does. The demonstration shows one of the successful runs.</p>
+</section>
+
+<section id="beam">
+<h2>Local beam search</h2>
+<p><strong>Local beam search</strong> keeps <span class="m">k</span> states at once. At each step it generates all the neighbours of all <span class="m">k</span> states and keeps the best <span class="m">k</span>.</p>
+<p>This is not the same as <span class="m">k</span> separate restarts, because the states share information: if one state finds a good area, the others soon move there. The danger is that they all crowd into one place. <strong>Stochastic beam search</strong> reduces this by choosing the next <span class="m">k</span> at random, with better states more likely.</p>
+<div class="example">
+<h3>Example: one step with k = 2</h3>
+<p>State A (score 10) has neighbours 12 and 15. State B (score 11) has neighbours 9 and 13. The best two of 12, 15, 9 and 13 are 15 and 13, so keep those.</p>
+</div>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<div class="scroll"><table><thead><tr><th>Method</th><th>States kept</th><th>Can escape a local maximum?</th></tr></thead><tbody>
+<tr><td>Hill climbing</td><td>1</td><td>No</td></tr>
+<tr><td>Random restart</td><td>1, plus the best so far</td><td>Yes, by starting again</td></tr>
+<tr><td>Simulated annealing</td><td>1</td><td>Yes, by accepting bad moves</td></tr>
+<tr><td>Local beam</td><td><span class="m">k</span></td><td>Sometimes, if states are spread out</td></tr>
+</tbody></table></div>
+<ul><li><strong>Mixing up maximum and minimum.</strong> If you are minimising a cost, "better" means lower, and <span class="m">\Delta E</span> must still be negative for a worse move.</li><li><strong>Saying annealing picks the best neighbour.</strong> It picks a random one.</li><li><strong>Using local search when the path matters.</strong> It does not record a path.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>A move is worse by 3 and T = 3. What is the probability of accepting it?</summary><p>e to the power −1, which is about 0.37.</p></details>
+<details><summary>If one hill-climbing run succeeds 25% of the time, how many runs are needed on average?</summary><p>1 / 0.25 = 4.</p></details>
+<details><summary>What happens to simulated annealing if T is 0 from the start?</summary><p>It never accepts a worse move, so it becomes a hill climber that tries random neighbours, and it can get stuck.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/steps.js"></script>
+<script src="../assets/local-search.js"></script>
+</body>
+</html>

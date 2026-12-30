@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is AI?</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="what-is-ai">
+<div class="page">
+<main>
+<h1>What is AI?</h1>
+<p class="lead">Artificial intelligence means different things to different people. This page sorts out the main definitions, the fields behind them, and how the subject began.</p>
+
+<section id="views">
+<h2>Four views of AI</h2>
+<p>Definitions of AI differ on two questions. Is it about <strong>thinking</strong> or about <strong>acting</strong>? And do we compare the machine with <strong>humans</strong> or with an ideal called <strong>rationality</strong>, which means doing the right thing given what you know? Together they give four views.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Like a human</th><th>Rationally</th></tr></thead><tbody>
+<tr><td><strong>Thinking</strong></td><td>Build programs that reason the way people do. Needs evidence from psychology and brain studies.</td><td>Use correct rules of logic to reach conclusions.</td></tr>
+<tr><td><strong>Acting</strong></td><td>Behave so that people cannot tell the difference. This is the idea behind the Turing test.</td><td>Act to achieve the best expected outcome. This is the rational agent view.</td></tr>
+</tbody></table></div>
+<div class="example">
+<h3>Example: one chess program, four questions</h3>
+<ul><li><strong>Thinking humanly:</strong> does it consider moves in the way a human player does?</li><li><strong>Acting humanly:</strong> would its opponent believe they are playing a person?</li><li><strong>Thinking rationally:</strong> does each conclusion follow logically from the rules and the position?</li><li><strong>Acting rationally:</strong> does it choose the move with the best chance of winning?</li></ul>
+</div>
+<p>In the <strong>Turing test</strong> (Alan Turing, 1950), a person exchanges written messages with a hidden partner. The machine passes if the person cannot reliably tell that it is a machine.</p>
+<p>This course follows the last view: <strong>acting rationally</strong>. It is more general than logic alone, because sometimes you must act without being certain. It is also easier to measure than being human-like.</p>
+</section>
+
+<section id="foundations">
+<h2>Intellectual foundations</h2>
+<p>AI borrowed its main ideas from older subjects.</p>
+<div class="scroll"><table><thead><tr><th>Field</th><th>What it gave AI</th><th>Example in this course</th></tr></thead><tbody>
+<tr><td>Philosophy</td><td>Can formal rules produce valid conclusions?</td><td>Logic and knowledge</td></tr>
+<tr><td>Mathematics</td><td>Logic, computation, probability</td><td>Resolution, Bayes' rule</td></tr>
+<tr><td>Economics</td><td>Making decisions that maximise benefit</td><td>Utility, game theory</td></tr>
+<tr><td>Neuroscience</td><td>How brains process information</td><td>Neural networks</td></tr>
+<tr><td>Psychology</td><td>How people think and act</td><td>Human-AI interaction</td></tr>
+<tr><td>Computer engineering</td><td>Fast machines to run it all</td><td>Training deep networks</td></tr>
+<tr><td>Control theory</td><td>Systems that correct themselves</td><td>Agents with feedback</td></tr>
+<tr><td>Linguistics</td><td>How language relates to thought</td><td>Text applications</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="early-history">
+<h2>Brief history: founding to statistical return</h2>
+<p>AI has moved in waves: high hopes, disappointment, and then progress from a new approach.</p>
+<div class="scroll"><table><thead><tr><th>Period</th><th>What happened</th></tr></thead><tbody>
+<tr><td>1943–1956</td><td>McCulloch and Pitts describe an artificial neuron (1943). Turing publishes his test (1950). The Dartmouth workshop (1956) gives the field its name.</td></tr>
+<tr><td>1956–late 1960s</td><td>Early enthusiasm. Programs prove theorems and play checkers. Many predictions are far too optimistic.</td></tr>
+<tr><td>Late 1960s–1970s</td><td>Reality. Methods that worked on toy problems fail on large ones, and funding is cut. This is often called the first AI winter.</td></tr>
+<tr><td>1970s–1980s</td><td>Expert systems store the rules of human specialists and are used in industry.</td></tr>
+<tr><td>Late 1980s–1990s</td><td>Expert systems prove costly to maintain. Interest falls again: the second AI winter.</td></tr>
+<tr><td>1990s–2000s</td><td>The statistical return. Probability, data and careful testing replace hand-written rules.</td></tr>
+</tbody></table></div>
+<div class="example">
+<h3>Example: why toy problems were misleading</h3>
+<p>Suppose a program tries every possible sequence of moves, with 10 choices at each step. A 3-step puzzle has <span class="m">10^3 = 1000</span> sequences, which is easy. A 12-step puzzle has <span class="m">10^{12}</span>, a million million. The method did not change, but it became useless. This is called <strong>combinatorial explosion</strong>.</p>
+</div>
+<p>An <strong>AI winter</strong> is a period when funding and interest collapse because results did not match the promises.</p>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li>AI can be defined by thinking or acting, humanly or rationally. This course uses acting rationally.</li><li><strong>Mixing up human and rational.</strong> Humans make mistakes, so copying a human is not the same as acting rationally.</li><li><strong>Saying the Turing test proves thinking.</strong> It only tests behaviour.</li><li><strong>Forgetting the reasons for the winters.</strong> They followed over-promising and methods that did not scale.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>A program copies the typical errors people make in arithmetic. Which view is this?</summary><p>Thinking or acting humanly. It is not rational, because a rational system would give the correct answer.</p></details>
+<details><summary>Why is acting rationally broader than thinking rationally?</summary><p>Correct reasoning is one way to act well, but some good actions involve no reasoning, such as pulling your hand from a hot stove. An agent must also act when nothing can be proved for certain.</p></details>
+<details><summary>What ended the first wave of enthusiasm?</summary><p>Methods that worked on small problems did not scale to large ones, so results fell short of the predictions.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

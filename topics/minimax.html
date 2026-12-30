@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimax</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="minimax">
+<div class="page">
+<main>
+<h1>Minimax</h1>
+<p class="lead">In a game, your opponent works against you. Minimax finds your best move by assuming they always reply with theirs.</p>
+
+<section id="games">
+<h2>Zero-sum games and game trees</h2>
+<p>We look at games with two players who take turns, where both can see everything and there is no luck. Chess and tic-tac-toe are examples. In a <strong>zero-sum</strong> game, one player's gain is exactly the other's loss.</p>
+<p>We call the players <strong>MAX</strong>, who wants a high final score, and <strong>MIN</strong>, who wants a low one. A <strong>game tree</strong> shows every possible sequence of moves:</p>
+<ul><li>the root is the current position, with MAX to move</li><li>levels alternate between MAX and MIN</li><li>the leaves are finished games, each with a <strong>utility</strong> (score) for MAX.</li></ul>
+<div class="example">
+<h3>Example: tic-tac-toe</h3>
+<p>Score +1 if MAX wins, −1 if MIN wins and 0 for a draw. There are at most <span class="m">9! = 362{,}880</span> sequences of moves, so a computer can examine the whole tree. With best play by both sides, the value is 0: a draw.</p>
+</div>
+</section>
+
+<section id="minimax">
+<h2>The minimax algorithm</h2>
+<p>The <strong>minimax value</strong> of a position is the score MAX can guarantee from there, if both sides play perfectly.</p>
+<ul><li>At a leaf, it is the utility.</li><li>At a MAX node, it is the <em>largest</em> value among the children.</li><li>At a MIN node, it is the <em>smallest</em> value among the children.</li></ul>
+<p>Work from the leaves up to the root. MAX then chooses the move that gave the root its value.</p>
+<figure><div id="minimax-viz"></div><figcaption>The value of each node appears beside it once it is known. Thick lines show the best move at each node.</figcaption></figure>
+<div class="example">
+<h3>Example: the two-move tree</h3>
+<ul><li>B is a MIN node: <span class="m">\min(5, 8, 6) = 5</span></li><li>C is a MIN node: <span class="m">\min(3, 9, 7) = 3</span></li><li>D is a MIN node: <span class="m">\min(10, 4, 2) = 2</span></li><li>A is a MAX node: <span class="m">\max(5, 3, 2) = 5</span></li></ul>
+<p>MAX moves to B. The largest leaf, 10, is under D, but MAX cannot count on it. If MAX moves to D, MIN will reply with 2.</p>
+</div>
+<p>Minimax explores the tree depth first. If the tree is <span class="m">m</span> levels deep with <span class="m">b</span> moves in each position:</p>
+<div class="scroll"><table><thead><tr><th>Measure</th><th>Minimax</th></tr></thead><tbody>
+<tr><td>Complete?</td><td>Yes, if the tree is finite</td></tr>
+<tr><td>Optimal?</td><td>Yes, against an opponent who also plays optimally</td></tr>
+<tr><td>Time</td><td><span class="m">O(b^m)</span></td></tr>
+<tr><td>Space</td><td><span class="m">O(bm)</span></td></tr>
+</tbody></table></div>
+<div class="example">
+<h3>Example: why chess needs more</h3>
+<p>Chess has about 35 moves per position. Looking ahead only 4 half-moves already gives <span class="m">35^4 \approx 1.5</span> million positions, and 8 give over 2 million million. Real programs stop at some depth and use an <strong>evaluation function</strong> to estimate how good the position is, such as counting the pieces on each side.</p>
+</div>
+<p>If the opponent makes mistakes, MAX does at least as well as the minimax value, never worse.</p>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li><strong>Starting from the top.</strong> Values are worked out from the leaves upwards.</li><li><strong>Mixing up the levels.</strong> Write MAX or MIN beside each level before you begin.</li><li><strong>Choosing the branch with the biggest leaf.</strong> MIN will not let you reach it.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>MAX has two moves. The first leads to a MIN node with leaves 4 and 9, the second to one with leaves 6 and 5. What is the value, and which move is best?</summary><p>The MIN nodes are worth 4 and 5. MAX takes 5, so the second move is best.</p></details>
+<details><summary>The root is a MIN node and its children have values 7, 2 and 5. What is its value?</summary><p>2.</p></details>
+<details><summary>Why does minimax use little memory although it takes a long time?</summary><p>It is a depth-first search, so it only stores the current path and the siblings along it.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/steps.js"></script>
+<script src="../assets/game-tree.js"></script>
+</body>
+</html>

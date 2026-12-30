@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intelligent agents and PEAS</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="agents">
+<div class="page">
+<main>
+<h1>Intelligent agents and PEAS</h1>
+<p class="lead">An agent is anything that senses its surroundings and acts on them. This simple idea is the frame for the whole course.</p>
+
+<section id="agent-env">
+<h2>Agents and environments</h2>
+<p>An <strong>agent</strong> perceives its <strong>environment</strong> through <strong>sensors</strong> and acts on it through <strong>actuators</strong>. What it senses at one moment is a <strong>percept</strong>. Everything it has sensed so far is its <strong>percept sequence</strong>.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Diagram"><svg viewBox="0 0 620 190" role="img" aria-label="Agent and environment exchanging percepts and actions" style="min-width:500px;max-width:713px"><rect class="node " x="40" y="30" width="180" height="130" rx="3"/><text x="130" y="100" font-size="15" text-anchor="middle" class="">Agent</text><rect class="node " x="400" y="30" width="180" height="130" rx="3"/><text x="490" y="100" font-size="15" text-anchor="middle" class="">Environment</text><path class="arrow" d="M400 60L220 60"/><path class="tip" d="M220 60L229.2 63.9L229.2 56.1z"/><text x="310" y="52" font-size="14" text-anchor="middle" class="q halo">percepts (sensors)</text><path class="arrow" d="M220 130L400 130"/><path class="tip" d="M400 130L390.8 126.1L390.8 133.9z"/><text x="310" y="122" font-size="14" text-anchor="middle" class="q halo">actions (actuators)</text></svg></div><figcaption>The agent senses, decides and acts, and the environment changes in response.</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>Agent</th><th>Sensors</th><th>Actuators</th></tr></thead><tbody>
+<tr><td>Person</td><td>Eyes, ears, skin</td><td>Hands, legs, voice</td></tr>
+<tr><td>Robot</td><td>Camera, distance sensors</td><td>Motors, gripper</td></tr>
+<tr><td>Software assistant</td><td>Text typed by the user, files</td><td>Text on screen, files written</td></tr>
+</tbody></table></div>
+<p>The <strong>agent function</strong> is the full description of behaviour: for every percept sequence, which action to take. The <strong>agent program</strong> is the code that carries it out.</p>
+<div class="example">
+<h3>Example: the vacuum world</h3>
+<p>There are two rooms, Left and Right. The cleaner senses which room it is in and whether that room is dirty. It can suck, move left or move right. A simple agent program is:</p>
+<pre>if room is dirty:   Suck
+else if in Left:    Move right
+else:               Move left</pre>
+</div>
+<figure><div id="vacuum-viz"></div><figcaption>The program above, running for five steps.</figcaption></figure>
+</section>
+
+<section id="peas">
+<h2>PEAS descriptions</h2>
+<p>Before designing an agent, describe its task with <strong>PEAS</strong>: <strong>P</strong>erformance measure, <strong>E</strong>nvironment, <strong>A</strong>ctuators and <strong>S</strong>ensors.</p>
+<div class="example">
+<h3>Example: automated taxi</h3>
+<div class="scroll"><table><thead><tr><th>Part</th><th>Description</th></tr></thead><tbody>
+<tr><td>Performance measure</td><td>Safe, fast, legal, comfortable trip; low fuel use</td></tr>
+<tr><td>Environment</td><td>Roads, other vehicles, pedestrians, weather, passengers</td></tr>
+<tr><td>Actuators</td><td>Steering, accelerator, brake, indicators, horn, display</td></tr>
+<tr><td>Sensors</td><td>Cameras, radar, GPS, speedometer, engine sensors</td></tr>
+</tbody></table></div>
+</div>
+<div class="example">
+<h3>Example: vacuum cleaner</h3>
+<div class="scroll"><table><thead><tr><th>Part</th><th>Description</th></tr></thead><tbody>
+<tr><td>Performance measure</td><td>One point for each clean room at each step</td></tr>
+<tr><td>Environment</td><td>Two rooms that may contain dirt</td></tr>
+<tr><td>Actuators</td><td>Wheels, suction</td></tr>
+<tr><td>Sensors</td><td>Location sensor, dirt sensor</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section id="rationality">
+<h2>Rationality and omniscience</h2>
+<p>A <strong>rational agent</strong> chooses the action that is expected to score highest on its performance measure, given its percepts so far and what it already knows. Rationality depends on four things: the performance measure, prior knowledge, the available actions, and the percept sequence.</p>
+<p><strong>Omniscience</strong> means knowing the actual outcome of every action. No real agent has this. Rationality is about the best <em>expected</em> result, not the best <em>actual</em> result.</p>
+<div class="example">
+<h3>Example: rational but unlucky</h3>
+<p>You look both ways, see a clear road and cross. A panel falls from an aeroplane and hits you. Crossing was still rational, because nothing you could sense or know suggested the danger. Crossing <em>without</em> looking would not be rational, because a cheap action, looking, would have given useful information.</p>
+</div>
+<p>A rational agent should also <strong>gather information</strong> and <strong>learn</strong> from what it senses. An agent that relies only on its built-in knowledge lacks <strong>autonomy</strong>.</p>
+<p>Choose the performance measure with care. If the cleaner were rewarded for the <em>amount of dirt sucked up</em>, it could dump the dirt out and suck it up again forever. Reward what you want (clean rooms), not how you think it should be done.</p>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li>Agent = sensors + decisions + actuators, inside an environment.</li><li><strong>Mixing up sensors and actuators.</strong> A camera is a sensor. A display is an actuator.</li><li><strong>Judging rationality by the result.</strong> Judge it by what the agent could have known.</li><li><strong>Vague performance measures.</strong> "Works well" cannot be measured. "Percentage of parcels delivered on time" can.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>Give a PEAS description for an online exam-marking program.</summary><p>Performance: marks that agree with expert markers, speed. Environment: student answers, marking scheme. Actuators: display or save marks and comments. Sensors: typed or scanned answers.</p></details>
+<details><summary>A robot turns left because its map says the corridor is clear, but someone has just left a box there. Was it irrational?</summary><p>Not if it had no way to sense the box. If it had a working camera and ignored it, then yes.</p></details>
+<details><summary>What is the difference between the agent function and the agent program?</summary><p>The function is the abstract mapping from percept sequences to actions. The program is the actual code that implements it.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/steps.js"></script>
+<script src="../assets/agents.js"></script>
+</body>
+</html>

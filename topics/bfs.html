@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Problem formulation and BFS</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="bfs">
+<div class="page">
+<main>
+<h1>Problem formulation and BFS</h1>
+<p class="lead">Many AI problems can be written as a search for a path from a start state to a goal. This page shows how to write one down, then solves it with the simplest reliable method.</p>
+
+<section id="formulation">
+<h2>Formulating a problem</h2>
+<p>A search problem has five parts:</p>
+<div class="scroll"><table><thead><tr><th>Part</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Initial state</td><td>Where the agent starts</td></tr>
+<tr><td>Actions</td><td>What it can do in each state</td></tr>
+<tr><td>Transition model</td><td>The state that results from an action</td></tr>
+<tr><td>Goal test</td><td>Is this state a goal?</td></tr>
+<tr><td>Path cost</td><td>The total cost of the actions taken</td></tr>
+</tbody></table></div>
+<p>A <strong>solution</strong> is a sequence of actions from the initial state to a goal. An <strong>optimal solution</strong> has the lowest path cost.</p>
+<div class="example">
+<h3>Example: the vacuum world</h3>
+<div class="scroll"><table><thead><tr><th>Part</th><th>Vacuum world</th></tr></thead><tbody>
+<tr><td>States</td><td>Cleaner in Left or Right, and each room clean or dirty: <span class="m">2 \times 2 \times 2 = 8</span> states</td></tr>
+<tr><td>Initial state</td><td>Any of the 8</td></tr>
+<tr><td>Actions</td><td>Left, Right, Suck</td></tr>
+<tr><td>Transition model</td><td>Suck makes the current room clean; Left and Right move the cleaner</td></tr>
+<tr><td>Goal test</td><td>Are both rooms clean?</td></tr>
+<tr><td>Path cost</td><td>1 per action</td></tr>
+</tbody></table></div>
+<p>From "in Left, both dirty", an optimal solution is Suck, Right, Suck, with cost 3.</p>
+</div>
+<div class="example">
+<h3>Example: the 8-puzzle</h3>
+<p>A state is the arrangement of 8 tiles and a blank on a 3 by 3 board. The easiest way to describe the actions is to move the <em>blank</em> up, down, left or right. Each move costs 1. Half of all arrangements can be reached from any given one, which gives <span class="m">9!/2 = 181{,}440</span> states.</p>
+</div>
+<p>Leave out details that do not affect the decision. To plan a road trip, "in Lahore" is a good state. The music playing in the car is not part of it. This is called <strong>abstraction</strong>.</p>
+</section>
+
+<section id="bfs">
+<h2>Breadth-first search</h2>
+<p>Search builds a <strong>tree</strong> from the start state. The <strong>frontier</strong> is the set of states found but not yet expanded. The only difference between search methods is <em>which frontier state they expand next</em>.</p>
+<p><strong>Breadth-first search (BFS)</strong> expands the oldest one. The frontier is a <strong>queue</strong>: first in, first out. So it finishes each level before starting the next.</p>
+<ol><li>Put the start state in the queue.</li><li>Take out the state at the front.</li><li>If it is the goal, stop.</li><li>Otherwise add its new neighbours at the back.</li><li>Go back to step 2.</li></ol>
+<figure><div id="bfs-viz"></div><figcaption>BFS looking for the goal F. The states come out in the order A, B, C, D, E, F.</figcaption></figure>
+<div class="example">
+<h3>Example: the same search on paper</h3>
+<div class="scroll"><table><thead><tr><th>Take out</th><th>Queue afterwards</th></tr></thead><tbody>
+<tr><td>A</td><td>B, C</td></tr>
+<tr><td>B</td><td>C, D, E</td></tr>
+<tr><td>C</td><td>D, E, F, G</td></tr>
+<tr><td>D</td><td>E, F, G, H, I</td></tr>
+<tr><td>E</td><td>F, G, H, I, J</td></tr>
+<tr><td>F</td><td>Goal found: path A, C, F</td></tr>
+</tbody></table></div>
+</div>
+<p>In a graph, the same state can be reached in several ways. Keep a <strong>reached</strong> set and do not add a state that is already in it. Without this, the search can go round in circles.</p>
+<p>For BFS you may also test for the goal when a state is <em>first found</em>, which saves a level of work. AIMA does this. On this page we test when a state is taken out, so that the rule is the same for every method. Use the version your teacher uses.</p>
+</section>
+
+<section id="measures">
+<h2>Completeness, optimality, time and space</h2>
+<p>We judge every search method with four questions:</p>
+<ul><li><strong>Completeness:</strong> does it always find a solution if there is one?</li><li><strong>Optimality:</strong> does it find the cheapest one?</li><li><strong>Time:</strong> how many states does it generate?</li><li><strong>Space:</strong> how many states must it keep in memory?</li></ul>
+<p>We use <span class="m">b</span> for the branching factor (children per state), <span class="m">d</span> for the depth of the shallowest goal and <span class="m">m</span> for the maximum depth.</p>
+<div class="scroll"><table><thead><tr><th>Measure</th><th>BFS</th></tr></thead><tbody>
+<tr><td>Complete?</td><td>Yes, if <span class="m">b</span> is finite</td></tr>
+<tr><td>Optimal?</td><td>Yes, if every action has the same cost</td></tr>
+<tr><td>Time</td><td><span class="m">O(b^d)</span></td></tr>
+<tr><td>Space</td><td><span class="m">O(b^d)</span></td></tr>
+</tbody></table></div>
+<div class="example">
+<h3>Example: why memory is the problem</h3>
+<p>Take <span class="m">b = 10</span>, one million states per second and 1,000 bytes per state.</p>
+<div class="scroll"><table><thead><tr><th>Depth</th><th>States</th><th>Time</th><th>Memory</th></tr></thead><tbody>
+<tr><td>2</td><td>110</td><td>0.1 ms</td><td>110 KB</td></tr>
+<tr><td>4</td><td>11,110</td><td>11 ms</td><td>11 MB</td></tr>
+<tr><td>6</td><td>1,111,110</td><td>1.1 s</td><td>1.1 GB</td></tr>
+<tr><td>8</td><td>about 111 million</td><td>1.9 min</td><td>111 GB</td></tr>
+<tr><td>10</td><td>about 11 billion</td><td>3.1 hours</td><td>11 TB</td></tr>
+</tbody></table></div>
+<p>At depth 8, two minutes is fine, but 111 GB of memory is not. Memory runs out before patience does.</p>
+</div>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li><strong>Mixing up states and nodes.</strong> A state is a situation. A node is a place in the search tree, and one state can appear in several nodes.</li><li><strong>Saying BFS is always optimal.</strong> It finds the fewest <em>steps</em>. If steps have different costs, that may not be the cheapest path.</li><li><strong>Forgetting the reached set</strong> when the graph has loops.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>A state S has children A and B. A has child C, and B has child G, the goal. In what order does BFS take states out?</summary><p>S, A, B, C, G.</p></details>
+<details><summary>With b = 3 and the goal at depth 4, how many states are in level 4?</summary><p>3 to the power 4, which is 81.</p></details>
+<details><summary>BFS finds a path with 2 roads of 100 km each. Another path has 3 roads of 20 km each. Which does BFS return?</summary><p>The 2-road path, because it has fewer steps, although 60 km is shorter than 200 km.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/steps.js"></script>
+<script src="../assets/tree-search.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propositional theorem proving</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="resolution">
+<div class="page">
+<main>
+<h1>Propositional theorem proving</h1>
+<p class="lead">Truth tables grow too fast. Theorem proving works with the sentences themselves, and one rule, resolution, is enough to do all of it.</p>
+
+<section id="rules">
+<h2>Inference rules</h2>
+<p>An <strong>inference rule</strong> says which sentence you may add, given sentences you already have.</p>
+<div class="scroll"><table><thead><tr><th>Rule</th><th>From</th><th>Conclude</th></tr></thead><tbody>
+<tr><td>Modus ponens</td><td><span class="m">P \Rightarrow Q</span> and <span class="m">P</span></td><td><span class="m">Q</span></td></tr>
+<tr><td>Modus tollens</td><td><span class="m">P \Rightarrow Q</span> and <span class="m">\neg Q</span></td><td><span class="m">\neg P</span></td></tr>
+<tr><td>And-elimination</td><td><span class="m">P \land Q</span></td><td><span class="m">P</span></td></tr>
+<tr><td>Resolution (simple form)</td><td><span class="m">P \lor Q</span> and <span class="m">\neg P</span></td><td><span class="m">Q</span></td></tr>
+</tbody></table></div>
+<p>Some useful <strong>equivalences</strong> let you rewrite a sentence:</p>
+<div class="scroll"><table><thead><tr><th>Name</th><th>Equivalence</th></tr></thead><tbody>
+<tr><td>Implication</td><td><span class="m">P \Rightarrow Q \equiv \neg P \lor Q</span></td></tr>
+<tr><td>De Morgan</td><td><span class="m">\neg(P \land Q) \equiv \neg P \lor \neg Q</span> and <span class="m">\neg(P \lor Q) \equiv \neg P \land \neg Q</span></td></tr>
+<tr><td>Distribution</td><td><span class="m">P \lor (Q \land R) \equiv (P \lor Q) \land (P \lor R)</span></td></tr>
+</tbody></table></div>
+<p>A set of rules is <strong>sound</strong> if it never proves anything false, and <strong>complete</strong> if it can prove everything that is entailed.</p>
+<div class="example">
+<h3>Example: modus tollens</h3>
+<p>If the battery is charged, the light is on. The light is not on. So the battery is not charged.</p>
+</div>
+</section>
+
+<section id="cnf">
+<h2>Conversion to CNF</h2>
+<p>Resolution needs sentences in <strong>conjunctive normal form (CNF)</strong>: an AND of clauses, where each <strong>clause</strong> is an OR of <strong>literals</strong>. A literal is a symbol or its negation.</p>
+<ol><li>Replace <span class="m">P \Leftrightarrow Q</span> by <span class="m">(P \Rightarrow Q) \land (Q \Rightarrow P)</span>.</li><li>Replace <span class="m">P \Rightarrow Q</span> by <span class="m">\neg P \lor Q</span>.</li><li>Move <span class="m">\neg</span> inwards until it stands only next to symbols.</li><li>Distribute <span class="m">\lor</span> over <span class="m">\land</span>.</li></ol>
+<div class="example">
+<h3>Example: convert A ⇔ (B ∨ C)</h3>
+<p><strong>Step 1.</strong> Remove the double arrow:</p>
+<div class="dm">(A \Rightarrow (B \lor C)) \land ((B \lor C) \Rightarrow A)</div>
+<p><strong>Step 2.</strong> Remove the arrows:</p>
+<div class="dm">(\neg A \lor B \lor C) \land (\neg(B \lor C) \lor A)</div>
+<p><strong>Step 3.</strong> Move the negation inwards:</p>
+<div class="dm">(\neg A \lor B \lor C) \land ((\neg B \land \neg C) \lor A)</div>
+<p><strong>Step 4.</strong> Distribute:</p>
+<div class="dm">(\neg A \lor B \lor C) \land (\neg B \lor A) \land (\neg C \lor A)</div>
+<p>The result has three clauses.</p>
+</div>
+</section>
+
+<section id="resolution">
+<h2>Resolution</h2>
+<p>Take two clauses where one contains a literal and the other its negation. Cancel that pair and join everything that is left:</p>
+<div class="dm">\frac{P \lor Q \qquad \neg P \lor R}{Q \lor R}</div>
+<p>To prove <span class="m">\alpha</span> from a KB, use <strong>proof by contradiction</strong>:</p>
+<ol><li>Add <span class="m">\neg\alpha</span> to the KB.</li><li>Convert everything to CNF.</li><li>Keep resolving pairs of clauses and add the results.</li><li>If you reach the <strong>empty clause</strong>, there is a contradiction, so <span class="m">\alpha</span> is proved. If nothing new can be added, <span class="m">\alpha</span> does not follow.</li></ol>
+<div class="example">
+<h3>Example: is the ground wet?</h3>
+<p>If it rains or the sprinkler runs, the ground is wet. It is raining or the sprinkler is running. Prove that the ground is wet.</p>
+<ul><li><span class="m">(R \lor S) \Rightarrow W</span> becomes two clauses: <span class="m">\neg R \lor W</span> and <span class="m">\neg S \lor W</span></li><li><span class="m">R \lor S</span> is already a clause</li><li>The negated goal is <span class="m">\neg W</span></li></ul>
+</div>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Diagram"><svg viewBox="0 0 640 330" role="img" aria-label="Resolution proof ending in the empty clause" style="min-width:500px;max-width:736px"><rect class="node " x="30" y="21" width="120" height="38" rx="3"/><text x="90" y="45" font-size="15" text-anchor="middle" class="">¬R ∨ W</text><rect class="node " x="195" y="21" width="90" height="38" rx="3"/><text x="240" y="45" font-size="15" text-anchor="middle" class="">¬W</text><rect class="node " x="340" y="21" width="120" height="38" rx="3"/><text x="400" y="45" font-size="15" text-anchor="middle" class="">¬S ∨ W</text><rect class="node " x="505" y="21" width="110" height="38" rx="3"/><text x="560" y="45" font-size="15" text-anchor="middle" class="">R ∨ S</text><rect class="node frontier" x="120" y="111" width="90" height="38" rx="3"/><text x="165" y="135" font-size="15" text-anchor="middle" class="">¬R</text><rect class="node frontier" x="275" y="111" width="90" height="38" rx="3"/><text x="320" y="135" font-size="15" text-anchor="middle" class="">¬S</text><rect class="node frontier" x="395" y="196" width="90" height="38" rx="3"/><text x="440" y="220" font-size="15" text-anchor="middle" class="">S</text><rect class="node frontier" x="305" y="276" width="150" height="38" rx="3"/><text x="380" y="300" font-size="15" text-anchor="middle" class="">empty clause</text><path class="arrow" d="M90 59L150 111"/><path class="tip" d="M150 111L145.6 102.0L140.5 107.9z"/><path class="arrow" d="M240 59L180 111"/><path class="tip" d="M180 111L189.5 107.9L184.4 102.0z"/><path class="arrow" d="M240 59L306 111"/><path class="tip" d="M306 111L301.2 102.2L296.4 108.4z"/><path class="arrow" d="M400 59L334 111"/><path class="tip" d="M334 111L343.6 108.4L338.8 102.2z"/><path class="arrow" d="M560 59L452 196"/><path class="tip" d="M452 196L460.8 191.2L454.6 186.4z"/><path class="arrow" d="M210 136L395 206"/><path class="tip" d="M395 206L387.8 199.1L385.0 206.4z"/><path class="arrow" d="M320 149L368 276"/><path class="tip" d="M368 276L368.4 266.0L361.1 268.8z"/><path class="arrow" d="M440 234L392 276"/><path class="tip" d="M392 276L401.5 272.9L396.4 267.0z"/></svg></div><figcaption>White boxes are the clauses we start with. Tinted boxes are produced by resolution. ¬W is used twice. We can prove W without knowing whether it was rain or the sprinkler.</figcaption></figure>
+<p>Resolution for propositional logic is both sound and complete.</p>
+</section>
+
+<section id="sat">
+<h2>DPLL and SAT in brief</h2>
+<p><strong>SAT</strong> asks: is there any assignment that makes this sentence true? It is linked to entailment, because <span class="m">KB \models \alpha</span> exactly when <span class="m">KB \land \neg\alpha</span> has no such assignment.</p>
+<p><strong>DPLL</strong> is a well-known algorithm for SAT. It is a backtracking search with shortcuts, for example: if a clause has only one literal left, that literal must be true. Modern SAT solvers build on it and are used to check computer chips. For this course, you only need to know what it is for.</p>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li><strong>Forgetting to negate the goal.</strong> Resolution looks for a contradiction, so you must add <span class="m">\neg\alpha</span>.</li><li><strong>Cancelling two pairs at once.</strong> From <span class="m">P \lor Q</span> and <span class="m">\neg P \lor \neg Q</span> you may cancel only one pair. That gives <span class="m">Q \lor \neg Q</span>, which is always true and useless. It does <em>not</em> give the empty clause.</li><li><strong>Losing part of a clause.</strong> Copy every literal that was not cancelled.</li><li><strong>Mistakes with De Morgan.</strong> When <span class="m">\neg</span> moves inside, ∧ and ∨ swap.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>Convert ¬(P ∧ ¬Q) to CNF.</summary><p>¬P ∨ Q. It is a single clause.</p></details>
+<details><summary>Resolve A ∨ B with ¬B ∨ C.</summary><p>A ∨ C.</p></details>
+<details><summary>Prove Q from P ⇒ Q and P by resolution.</summary><p>The clauses are ¬P ∨ Q, P and ¬Q. The first two give Q. Q and ¬Q give the empty clause, so Q is proved.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

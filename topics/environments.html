@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Environments and agent types</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="environments">
+<div class="page">
+<main>
+<h1>Environments and agent types</h1>
+<p class="lead">The right design for an agent depends on the kind of world it lives in. First we classify environments, then we match agent types to them.</p>
+
+<section id="properties">
+<h2>Environment properties</h2>
+<div class="scroll"><table><thead><tr><th>Property</th><th>Question to ask</th><th>Easier case</th><th>Harder case</th></tr></thead><tbody>
+<tr><td>Observable</td><td>Can the sensors see everything that matters?</td><td>Fully: chess</td><td>Partially: poker</td></tr>
+<tr><td>Deterministic</td><td>Does the action alone decide the next state?</td><td>Deterministic: a crossword</td><td>Nondeterministic or stochastic: driving</td></tr>
+<tr><td>Episodic</td><td>Is each decision independent of earlier ones?</td><td>Episodic: checking parts for defects</td><td>Sequential: chess</td></tr>
+<tr><td>Static</td><td>Does the world wait while the agent thinks?</td><td>Static: a crossword</td><td>Dynamic: driving</td></tr>
+<tr><td>Discrete</td><td>Are there a limited number of distinct states and actions?</td><td>Discrete: chess</td><td>Continuous: steering a car</td></tr>
+<tr><td>Agents</td><td>Is anyone else acting?</td><td>Single: a crossword</td><td>Multi-agent: chess</td></tr>
+<tr><td>Known</td><td>Are the rules of the world known?</td><td>Known: card game with known rules</td><td>Unknown: a new video game</td></tr>
+</tbody></table></div>
+<p><strong>Known</strong> is not the same as <strong>observable</strong>. In a card game you know the rules but cannot see the other hands: known, but partially observable. In a new video game you can see the whole screen but not know what the buttons do: observable, but unknown.</p>
+<div class="example">
+<h3>Example: classifying four tasks</h3>
+<div class="scroll"><table><thead><tr><th>Task</th><th>Observable</th><th>Deterministic</th><th>Episodic</th><th>Static</th><th>Discrete</th><th>Agents</th></tr></thead><tbody>
+<tr><td>Crossword</td><td>Fully</td><td>Yes</td><td>Sequential</td><td>Yes</td><td>Yes</td><td>Single</td></tr>
+<tr><td>Chess without a clock</td><td>Fully</td><td>Yes</td><td>Sequential</td><td>Yes</td><td>Yes</td><td>Multi</td></tr>
+<tr><td>Taxi driving</td><td>Partially</td><td>No</td><td>Sequential</td><td>No</td><td>No</td><td>Multi</td></tr>
+<tr><td>Sorting parts by image</td><td>Fully</td><td>Yes</td><td>Episodic</td><td>Semi</td><td>No</td><td>Single</td></tr>
+</tbody></table></div>
+<p><strong>Semi-static</strong> means the world stays the same while the agent thinks, but its score goes down with time. Chess with a clock is another example.</p>
+</div>
+<p>The hardest case is partially observable, nondeterministic, sequential, dynamic, continuous, multi-agent and unknown. Taxi driving is almost all of these.</p>
+</section>
+
+<section id="agent-types">
+<h2>Agent types, from reflex to learning</h2>
+<p>Each type adds something to the one before it.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Diagram"><svg viewBox="0 0 640 120" role="img" aria-label="Four agent types, each adding one ability" style="min-width:600px;max-width:736px"><rect class="node " x="15" y="17" width="130" height="66" rx="3"/><text x="80" y="46" font-size="15" text-anchor="middle" class="">Simple reflex</text><text x="80" y="64" font-size="15" text-anchor="middle" class="">rules</text><rect class="node " x="175" y="17" width="130" height="66" rx="3"/><text x="240" y="46" font-size="15" text-anchor="middle" class="">Model-based</text><text x="240" y="64" font-size="15" text-anchor="middle" class="">+ memory</text><path class="arrow" d="M145 50L174 50"/><path class="tip" d="M174 50L164.8 46.1L164.8 53.9z"/><rect class="node " x="335" y="17" width="130" height="66" rx="3"/><text x="400" y="46" font-size="15" text-anchor="middle" class="">Goal-based</text><text x="400" y="64" font-size="15" text-anchor="middle" class="">+ goals</text><path class="arrow" d="M305 50L334 50"/><path class="tip" d="M334 50L324.8 46.1L324.8 53.9z"/><rect class="node " x="495" y="17" width="130" height="66" rx="3"/><text x="560" y="46" font-size="15" text-anchor="middle" class="">Utility-based</text><text x="560" y="64" font-size="15" text-anchor="middle" class="">+ preferences</text><path class="arrow" d="M465 50L494 50"/><path class="tip" d="M494 50L484.8 46.1L484.8 53.9z"/><text x="320" y="112" font-size="14" text-anchor="middle" class="q">A learning agent can improve any of these from experience.</text></svg></div></figure>
+<div class="scroll"><table><thead><tr><th>Type</th><th>How it decides</th><th>Example: a self-driving taxi</th></tr></thead><tbody>
+<tr><td><strong>Simple reflex</strong></td><td>Current percept and if-then rules</td><td>If the car in front brakes, then brake</td></tr>
+<tr><td><strong>Model-based reflex</strong></td><td>Also remembers what it cannot see now</td><td>Remembers a cyclist hidden behind a van</td></tr>
+<tr><td><strong>Goal-based</strong></td><td>Looks ahead to find actions that reach a goal</td><td>Plans a route to the airport</td></tr>
+<tr><td><strong>Utility-based</strong></td><td>Scores how good each outcome is</td><td>Picks the route that best balances time, safety and cost</td></tr>
+<tr><td><strong>Learning</strong></td><td>Improves its own parts from feedback</td><td>Learns to brake earlier on wet roads</td></tr>
+</tbody></table></div>
+<div class="example">
+<h3>Example: why memory matters</h3>
+<p>A simple reflex vacuum cleaner without a location sensor only knows "dirty" or "clean". On "clean" it must always give the same answer, say "move left". If it is already in the left room, it is stuck forever. A model-based cleaner remembers that it has just moved left and found the room clean, so it goes right.</p>
+</div>
+<div class="example">
+<h3>Example: goal or utility?</h3>
+<p>Two routes both reach the airport. One takes 30 minutes and always works. The other takes 20 minutes but is blocked one time in four, and then it takes 80. A goal-based agent sees no difference, because both reach the goal. A utility-based agent compares the expected times: <span class="m">30</span> against <span class="m">0.75(20) + 0.25(80) = 35</span>. It takes the first route.</p>
+</div>
+<p>A <strong>learning agent</strong> has four parts. The <strong>performance element</strong> chooses actions. The <strong>critic</strong> says how well it is doing. The <strong>learning element</strong> makes improvements. The <strong>problem generator</strong> suggests new things to try.</p>
+<p>These types connect the course. Search and planning (Units 2 and 4) build goal-based agents, logic (Unit 3) gives an agent a model to reason with, probability supports utility-based choices, and Unit 5 covers learning.</p>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li>Classify the environment first, because it decides which agent type can work.</li><li><strong>Confusing known and observable.</strong> One is about the rules, the other about the current state.</li><li><strong>Calling chess episodic.</strong> Each move affects later ones, so it is sequential.</li><li><strong>Giving a simple reflex agent memory.</strong> Once it remembers the past, it is model-based.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>Classify a game of Ludo by observability and determinism.</summary><p>Fully observable, because the whole board is visible, and stochastic, because of the dice.</p></details>
+<details><summary>A thermostat turns the heater on below 20 degrees. Which agent type is it?</summary><p>A simple reflex agent. It reacts only to the current temperature.</p></details>
+<details><summary>When is a goal-based agent not enough?</summary><p>When several ways reach the goal but some are better, or when goals conflict or are uncertain. Then a utility function is needed.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knowledge and propositional logic</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="propositional-logic">
+<div class="page">
+<main>
+<h1>Knowledge and propositional logic</h1>
+<p class="lead">Search agents try actions. Knowledge-based agents reason about facts to work out what must be true, even about things they cannot see.</p>
+
+<section id="types">
+<h2>Types of knowledge</h2>
+<p><strong>Data</strong> is raw values, such as 39. <strong>Information</strong> is data with meaning: the patient's temperature is 39 °C. <strong>Knowledge</strong> is what lets you use it: a temperature above 38 °C usually means fever.</p>
+<div class="scroll"><table><thead><tr><th>Type</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+<tr><td>Declarative</td><td>Facts: knowing <em>that</em></td><td>Islamabad is the capital of Pakistan</td></tr>
+<tr><td>Procedural</td><td>Skills: knowing <em>how</em></td><td>The steps to change a tyre</td></tr>
+<tr><td>Meta-knowledge</td><td>Knowledge about knowledge</td><td>Knowing which book to look in</td></tr>
+<tr><td>Heuristic</td><td>Rules of thumb from experience</td><td>If a computer freezes, restart it first</td></tr>
+<tr><td>Structural</td><td>How concepts relate</td><td>A cat is a kind of mammal</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="kb-agents">
+<h2>Knowledge-based agents</h2>
+<p>A <strong>knowledge base (KB)</strong> is a set of sentences in a formal language. The agent uses two operations: <strong>TELL</strong> adds a sentence, and <strong>ASK</strong> queries what follows from the KB.</p>
+<p>At each step the agent TELLs the KB what it senses, ASKs which action to take, and TELLs the KB what it did.</p>
+<div class="example">
+<h3>Example: the Wumpus world</h3>
+<p>A cave has 4 × 4 squares. Somewhere there is gold, some squares hold deadly pits, and one holds a monster, the <strong>wumpus</strong>. The agent starts in [1,1] and cannot see any of this. It has clues:</p>
+<ul><li>next to a pit there is a <strong>breeze</strong></li><li>next to the wumpus there is a <strong>stench</strong>.</li></ul>
+<p>"Next to" means up, down, left or right, not diagonal.</p>
+</div>
+<figure><div id="wumpus-viz"></div><figcaption>Squares are written column, row. The agent works out where the danger is without ever seeing it.</figcaption></figure>
+<p>The conclusion about [2,2] needs two clues collected at different times and places. No single percept was enough. That is what a knowledge base adds.</p>
+</section>
+
+<section id="logic">
+<h2>Syntax, semantics and entailment</h2>
+<p><strong>Propositional logic</strong> is the simplest useful logic. A <strong>proposition</strong> is a statement that is true or false. <strong>Syntax</strong> says which sentences are allowed. <strong>Semantics</strong> says when they are true.</p>
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Read as</th><th>True when</th></tr></thead><tbody>
+<tr><td><span class="m">\neg P</span></td><td>not P</td><td>P is false</td></tr>
+<tr><td><span class="m">P \land Q</span></td><td>P and Q</td><td>both are true</td></tr>
+<tr><td><span class="m">P \lor Q</span></td><td>P or Q</td><td>at least one is true</td></tr>
+<tr><td><span class="m">P \Rightarrow Q</span></td><td>if P then Q</td><td>P is false, or Q is true</td></tr>
+<tr><td><span class="m">P \Leftrightarrow Q</span></td><td>P if and only if Q</td><td>both have the same truth value</td></tr>
+</tbody></table></div>
+<p>The implication <span class="m">P \Rightarrow Q</span> often surprises people. It is false only when P is true and Q is false. "If it rains, I take an umbrella" is not broken on a dry day, whatever I carry.</p>
+<p>A <strong>model</strong> is one way of making every symbol true or false. A knowledge base <strong>entails</strong> a sentence, written <span class="m">KB \models \alpha</span>, if <span class="m">\alpha</span> is true in <em>every</em> model in which the KB is true.</p>
+<div class="example">
+<h3>Example: checking entailment with a truth table</h3>
+<p>The KB says: if it rains the ground is wet (<span class="m">R \Rightarrow W</span>), and it is raining (<span class="m">R</span>). Does it entail <span class="m">W</span>?</p>
+<div class="scroll"><table><thead><tr><th><span class="m">R</span></th><th><span class="m">W</span></th><th><span class="m">R \Rightarrow W</span></th><th>KB true?</th></tr></thead><tbody>
+<tr><td>T</td><td>T</td><td>T</td><td><strong>Yes</strong></td></tr>
+<tr><td>T</td><td>F</td><td>F</td><td>No</td></tr>
+<tr><td>F</td><td>T</td><td>T</td><td>No</td></tr>
+<tr><td>F</td><td>F</td><td>T</td><td>No</td></tr>
+</tbody></table></div>
+<p>The KB is true in only one row, and <span class="m">W</span> is true there. So <span class="m">KB \models W</span>.</p>
+</div>
+<div class="example">
+<h3>Example: a small Wumpus KB</h3>
+<p>Let <span class="m">B_{1,1}</span> mean "breeze in [1,1]" and <span class="m">P_{x,y}</span> mean "pit in [x,y]". Then:</p>
+<div class="dm">B_{1,1} \Leftrightarrow (P_{1,2} \lor P_{2,1})</div>
+<div class="dm">\neg B_{1,1}</div>
+<p>There is no breeze, so the right side must be false too. That gives <span class="m">\neg P_{1,2}</span> and <span class="m">\neg P_{2,1}</span>: both squares are free of pits.</p>
+</div>
+<p>With <span class="m">n</span> symbols, a truth table has <span class="m">2^n</span> rows. For 20 symbols that is more than a million, so the next page looks at proofs, which can be much shorter.</p>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li><strong>Reading ⇒ as "causes".</strong> It only rules out one case: true, then false.</li><li><strong>Swapping an implication round.</strong> <span class="m">P \Rightarrow Q</span> does not give <span class="m">Q \Rightarrow P</span>. Wet ground does not prove rain.</li><li><strong>Confusing ⇒ with ⊨.</strong> The first is a symbol inside a sentence. The second is a statement <em>about</em> sentences.</li><li><strong>Forgetting that "or" includes both.</strong></li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>P is false and Q is false. Is P ⇒ Q true?</summary><p>Yes. An implication with a false left side is always true.</p></details>
+<details><summary>How many models are there for four symbols?</summary><p>2 to the power 4, which is 16.</p></details>
+<details><summary>The KB is P ∨ Q and ¬P. Does it entail Q?</summary><p>Yes. The only model of the KB has P false and Q true.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/steps.js"></script>
+<script src="../assets/propositional-logic.js"></script>
+</body>
+</html>

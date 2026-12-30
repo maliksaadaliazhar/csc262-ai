@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emerging trends</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="emerging-trends">
+<div class="page">
+<main>
+<h1>Emerging trends</h1>
+<p class="lead">AI changes quickly. These are the main directions at the time of writing, late 2026. The details will change, but the ideas behind them are worth knowing.</p>
+
+<section id="trends">
+<h2>Current directions</h2>
+<div class="scroll"><table><thead><tr><th>Trend</th><th>What it means</th><th>Example</th></tr></thead><tbody>
+<tr><td>Generative AI</td><td>Systems that create text, images, sound and code</td><td>Drafting an email or a picture from a description</td></tr>
+<tr><td>Multimodal models</td><td>One model handles text, images and sound together</td><td>Ask a question about a photo</td></tr>
+<tr><td>AI agents</td><td>Models that use tools and carry out several steps</td><td>Compare flights, then fill in a form for you to approve</td></tr>
+<tr><td>Smaller, efficient models</td><td>Models that run on a phone or laptop</td><td>Translation without an internet connection</td></tr>
+<tr><td>Explainable AI</td><td>Showing why a system gave its answer</td><td>Highlighting the part of a scan that led to a diagnosis</td></tr>
+<tr><td>AI for science</td><td>Predicting structures, weather and materials</td><td>Protein shapes, faster weather forecasts</td></tr>
+<tr><td>Robots that learn</td><td>Learning movements from examples and simulation</td><td>A robot arm practises millions of times in a simulator first</td></tr>
+<tr><td>Rules and safety testing</td><td>Laws and standards for risky uses</td><td>The European Union's AI Act</td></tr>
+</tbody></table></div>
+<div class="example">
+<h3>Example: today's AI agent is the agent from Unit 1</h3>
+<p>Compare a software agent that books a trip with the PEAS description:</p>
+<div class="scroll"><table><thead><tr><th>Part</th><th>Trip-booking agent</th></tr></thead><tbody>
+<tr><td>Performance measure</td><td>Right dates, low price, within the user's limits</td></tr>
+<tr><td>Environment</td><td>Websites, the user's calendar, messages</td></tr>
+<tr><td>Actuators</td><td>Searching, filling in forms, asking the user</td></tr>
+<tr><td>Sensors</td><td>Web pages, replies from the user</td></tr>
+</tbody></table></div>
+<p>The idea is the same as for the vacuum cleaner. Only the environment is much harder: partially observable, dynamic and multi-agent.</p>
+</div>
+<div class="example">
+<h3>Example: making a model small enough for a phone</h3>
+<p>A model with 7 billion weights stored at 2 bytes each needs 14 GB of memory. Storing each weight in 4 bits, which is half a byte, brings this down to 3.5 GB, with a small loss in quality. This is called <strong>quantisation</strong>.</p>
+</div>
+<div class="example">
+<h3>Example: checking facts before answering</h3>
+<p>A language model may invent details. One remedy is to search trusted documents first and give the relevant passages to the model along with the question. This is called <strong>retrieval-augmented generation</strong>. A university assistant, for instance, would look up the current fee table before it answers a question about fees.</p>
+</div>
+<p><strong>Open problems.</strong> Models still make confident mistakes. Large ones use a lot of energy and water. It is often unclear who owns the training data. And testing a system that can do almost anything is hard.</p>
+<p><strong>How to judge a new claim.</strong> Ask what exactly was measured, who measured it, whether the test data was new to the system, and how it compares with a simple method.</p>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li>Current trends: systems that create, that combine text, images and sound, that act, and that run on small devices, along with more explanation and regulation.</li><li><strong>Treating a demonstration as proof.</strong> One good example does not show how often a system fails.</li><li><strong>Assuming bigger is always better.</strong> A small model is often cheaper, faster and more private.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>What does multimodal mean?</summary><p>One system works with several kinds of data, such as text, images and sound.</p></details>
+<details><summary>A model has 2 billion weights stored in 1 byte each. How much memory do the weights need?</summary><p>About 2 GB.</p></details>
+<details><summary>Why would a hospital prefer a model that runs on its own computers?</summary><p>Patient data does not have to leave the hospital.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

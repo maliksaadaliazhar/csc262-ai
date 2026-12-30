@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning paradigms</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="learning-paradigms">
+<div class="page">
+<main>
+<h1>Learning paradigms</h1>
+<p class="lead">A learning system improves with experience. The three main types differ in what that experience looks like. This is a short overview.</p>
+
+<section id="supervised">
+<h2>Supervised learning</h2>
+<p>The system gets examples <em>with the right answers</em>, called <strong>labels</strong>. It learns a rule that maps inputs to outputs and applies it to new inputs.</p>
+<ul><li><strong>Classification:</strong> the output is a category, such as spam or not spam.</li><li><strong>Regression:</strong> the output is a number, such as a price.</li></ul>
+<div class="example">
+<h3>Example: predicting rent</h3>
+<div class="scroll"><table><thead><tr><th>Area (m²)</th><th>Rent (thousands)</th></tr></thead><tbody>
+<tr><td>50</td><td>25</td></tr>
+<tr><td>80</td><td>40</td></tr>
+<tr><td>100</td><td>50</td></tr>
+</tbody></table></div>
+<p>The pattern is rent = 0.5 × area. For a new flat of 120 m², the prediction is 60 thousand.</p>
+</div>
+<p>Always test on examples the system has not seen. If it does well on the training data and badly on new data, it has memorised and not learned. This is called <strong>overfitting</strong>.</p>
+</section>
+
+<section id="unsupervised">
+<h2>Unsupervised learning</h2>
+<p>The system gets examples <em>without labels</em> and looks for structure by itself. The most common task is <strong>clustering</strong>: putting similar items into groups.</p>
+<div class="example">
+<h3>Example: k-means with two groups</h3>
+<p>The data points are 1, 2, 9 and 10. Start with the centres at 1 and 2.</p>
+<div class="scroll"><table><thead><tr><th>Round</th><th>Group 1</th><th>Group 2</th><th>New centres</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>2, 9, 10</td><td>1 and 7</td></tr>
+<tr><td>2</td><td>1, 2</td><td>9, 10</td><td>1.5 and 9.5</td></tr>
+<tr><td>3</td><td>1, 2</td><td>9, 10</td><td>No change, so stop</td></tr>
+</tbody></table></div>
+<p>Nobody told the algorithm what the groups mean. A shop could use the same method to find types of customers.</p>
+</div>
+</section>
+
+<section id="reinforcement">
+<h2>Reinforcement learning</h2>
+<p>An agent learns by <em>trying things</em>. After its actions it receives a <strong>reward</strong> or a penalty, and it learns a <strong>policy</strong>: which action to take in each state to collect the most reward in the long run.</p>
+<div class="example">
+<h3>Example: a robot in a maze</h3>
+<p>The robot gets −1 for each step and +10 at the exit. At first it wanders at random. Routes that reach the exit quickly give a higher total: a 4-step route scores <span class="m">10 - 4 = 6</span> and a 9-step route scores <span class="m">10 - 9 = 1</span>. Over many attempts, the robot learns to prefer the short route.</p>
+</div>
+<p>The difficulty is that rewards may come late. If you lose a chess game after 40 moves, which move was the mistake?</p>
+<div class="scroll"><table><thead><tr><th></th><th>Supervised</th><th>Unsupervised</th><th>Reinforcement</th></tr></thead><tbody>
+<tr><td>Learns from</td><td>Labelled examples</td><td>Unlabelled examples</td><td>Rewards for its actions</td></tr>
+<tr><td>Typical question</td><td>What is this?</td><td>What groups are there?</td><td>What should I do?</td></tr>
+<tr><td>Example</td><td>Reading handwritten digits</td><td>Grouping customers</td><td>Playing a game</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li>Look at the feedback: labels, nothing, or rewards.</li><li><strong>Calling clustering classification.</strong> Classification needs known categories and labels.</li><li><strong>Calling a reward a label.</strong> A reward says how good the result was, not what the right action would have been.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>A bank has past loans marked "repaid" or "not repaid" and wants to predict new ones. Which type is it?</summary><p>Supervised learning, specifically classification.</p></details>
+<details><summary>A news site groups articles by topic without a list of topics. Which type is it?</summary><p>Unsupervised learning: clustering.</p></details>
+<details><summary>A program learns to balance a pole by trying again and again. Which type is it?</summary><p>Reinforcement learning.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

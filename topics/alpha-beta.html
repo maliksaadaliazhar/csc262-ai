@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpha-beta pruning</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="alpha-beta">
+<div class="page">
+<main>
+<h1>Alpha-beta pruning</h1>
+<p class="lead">Minimax looks at every leaf. Alpha-beta pruning skips the ones that cannot change the answer and still gives exactly the same result.</p>
+
+<section id="idea">
+<h2>The pruning idea</h2>
+<p>Suppose you have found a move that guarantees 5. You start checking a second move and see that the opponent can answer it with a result of 3. Do you need to know the other replies? No. This move is worth 3 or less, so it already loses to 5. Skip the rest.</p>
+<p>To do this, carry two numbers down the tree:</p>
+<ul><li><span class="m">\alpha</span> (alpha) is the best value MAX can already guarantee on the current path. It starts at <span class="m">-\infty</span> and only goes up.</li><li><span class="m">\beta</span> (beta) is the best value MIN can already guarantee on the current path. It starts at <span class="m">\infty</span> and only goes down.</li></ul>
+<p>MAX nodes update <span class="m">\alpha</span>. MIN nodes update <span class="m">\beta</span>. The rule is:</p>
+<div class="dm">\text{prune the remaining children when } \alpha \ge \beta</div>
+</section>
+
+<section id="trace">
+<h2>Tracing a tree</h2>
+<figure><div id="alphabeta-viz"></div><figcaption>The same trees as on the minimax page. Dashed parts are pruned and never examined.</figcaption></figure>
+<div class="example">
+<h3>Example: the two-move tree on paper</h3>
+<div class="scroll"><table><thead><tr><th>Node</th><th>What happens</th><th>α</th><th>β</th></tr></thead><tbody>
+<tr><td>B</td><td>Leaves 5, 8, 6. Its value is 5.</td><td><span class="m">-\infty</span></td><td>5</td></tr>
+<tr><td>A</td><td>Now sure of at least 5.</td><td>5</td><td><span class="m">\infty</span></td></tr>
+<tr><td>C</td><td>First leaf is 3, so C is at most 3. Prune 9 and 7.</td><td>5</td><td>3</td></tr>
+<tr><td>D</td><td>First leaf is 10, so D is at most 10. Continue.</td><td>5</td><td>10</td></tr>
+<tr><td>D</td><td>Next leaf is 4, so D is at most 4. Prune 2.</td><td>5</td><td>4</td></tr>
+<tr><td>A</td><td>The value is 5. Move to B.</td><td>5</td><td><span class="m">\infty</span></td></tr>
+</tbody></table></div>
+<p>Only 6 of the 9 leaves were examined.</p>
+</div>
+<p>A child receives <span class="m">\alpha</span> and <span class="m">\beta</span> from its parent. When it finishes, it passes back only its value. Changes it made to its own <span class="m">\alpha</span> and <span class="m">\beta</span> do not affect its siblings directly.</p>
+<p><strong>The order of moves matters.</strong> If the best moves are tried first, more is pruned.</p>
+<div class="example">
+<h3>Example: a better order</h3>
+<p>Under D, the leaves came in the order 10, 4, 2. If 2 or 4 had come first, D would have been pruned after one leaf, and only 5 of the 9 leaves would have been examined.</p>
+</div>
+<div class="scroll"><table><thead><tr><th></th><th>Leaves examined</th></tr></thead><tbody>
+<tr><td>Minimax</td><td><span class="m">O(b^m)</span></td></tr>
+<tr><td>Alpha-beta, perfect ordering</td><td><span class="m">O(b^{m/2})</span></td></tr>
+<tr><td>Alpha-beta, worst ordering</td><td><span class="m">O(b^m)</span>, the same as minimax</td></tr>
+</tbody></table></div>
+<p>With perfect ordering, the program can look about twice as deep in the same time.</p>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li>Alpha-beta gives the same value and the same choice of move at the root as minimax. It only saves work.</li><li><strong>Updating the wrong one.</strong> MAX changes <span class="m">\alpha</span>, MIN changes <span class="m">\beta</span>.</li><li><strong>Pruning too early.</strong> Prune only when <span class="m">\alpha \ge \beta</span>.</li><li><strong>Trusting values inside pruned branches.</strong> The recorded value of a pruned node is only a bound, not its true minimax value.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>At a MIN node, α = 4 and the first child returns 6. Prune?</summary><p>No. β becomes 6, and 4 is less than 6, so continue.</p></details>
+<details><summary>At the same node, the next child returns 4. Prune?</summary><p>Yes. β becomes 4, so α ≥ β.</p></details>
+<details><summary>Can alpha-beta choose a worse move than minimax?</summary><p>No. The result at the root is always the same.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/steps.js"></script>
+<script src="../assets/game-tree.js"></script>
+</body>
+</html>

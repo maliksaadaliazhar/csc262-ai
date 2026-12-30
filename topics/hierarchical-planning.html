@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hierarchical planning</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="hierarchical-planning">
+<div class="page">
+<main>
+<h1>Hierarchical planning</h1>
+<p class="lead">People do not plan a trip as thousands of muscle movements. They start with big steps and fill in the details. Hierarchical planning does the same.</p>
+
+<section id="htn">
+<h2>Hierarchical task networks</h2>
+<p>Even a good planner struggles when a plan has thousands of tiny actions. A <strong>hierarchical task network (HTN)</strong> adds levels:</p>
+<ul><li>A <strong>primitive action</strong> can be carried out directly.</li><li>A <strong>high-level action (HLA)</strong> is a bigger task that must be broken down.</li><li>A <strong>refinement</strong> is one way of breaking an HLA into smaller steps, which may be primitive actions or other HLAs.</li></ul>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Diagram"><svg viewBox="0 0 660 300" role="img" aria-label="Going to the airport, refined in two alternative ways" style="min-width:500px;max-width:758.9999999999999px"><rect class="node frontier" x="235" y="19" width="190" height="42" rx="3"/><text x="330" y="45" font-size="15" text-anchor="middle" class="">Go(Home, Airport)</text><text x="330" y="92" font-size="14" text-anchor="middle" class="q">choose one refinement</text><rect class="node frontier" x="105" y="119" width="150" height="42" rx="3"/><text x="180" y="145" font-size="15" text-anchor="middle" class="">By own car</text><rect class="node frontier" x="425" y="119" width="150" height="42" rx="3"/><text x="500" y="145" font-size="15" text-anchor="middle" class="">By taxi</text><path class="arrow" d="M290 61L195 118"/><path class="tip" d="M195 118L204.9 116.6L200.9 109.9z"/><path class="arrow" d="M370 61L485 118"/><path class="tip" d="M485 118L478.5 110.4L475.0 117.4z"/><rect class="node " x="10" y="219" width="130" height="52" rx="3"/><text x="75" y="241" font-size="15" text-anchor="middle" class="">Drive to</text><text x="75" y="259" font-size="15" text-anchor="middle" class="">car park</text><rect class="node " x="175" y="219" width="130" height="52" rx="3"/><text x="240" y="241" font-size="15" text-anchor="middle" class="">Take</text><text x="240" y="259" font-size="15" text-anchor="middle" class="">shuttle</text><rect class="node " x="345" y="219" width="100" height="52" rx="3"/><text x="395" y="250" font-size="15" text-anchor="middle" class="">Call taxi</text><rect class="node " x="455" y="219" width="100" height="52" rx="3"/><text x="505" y="250" font-size="15" text-anchor="middle" class="">Ride</text><rect class="node " x="570" y="219" width="84" height="52" rx="3"/><text x="612" y="250" font-size="15" text-anchor="middle" class="">Pay</text><path class="arrow" d="M160 161L90 218"/><path class="tip" d="M90 218L99.6 215.2L94.7 209.2z"/><path class="arrow" d="M195 161L230 218"/><path class="tip" d="M230 218L228.5 208.1L221.9 212.2z"/><path class="arrow" d="M480 161L405 218"/><path class="tip" d="M405 218L414.7 215.5L410.0 209.3z"/><path class="arrow" d="M502 161L505 218"/><path class="tip" d="M505 218L508.4 208.6L500.6 209.0z"/><path class="arrow" d="M525 161L600 218"/><path class="tip" d="M600 218L595.0 209.3L590.3 215.5z"/></svg></div><figcaption>Tinted boxes are high-level. White boxes are primitive actions, carried out from left to right.</figcaption></figure>
+<div class="example">
+<h3>Example: why levels help</h3>
+<p>Suppose a plan needs 12 primitive actions with 3 choices each. Flat search may look at <span class="m">3^{12} = 531{,}441</span> sequences.</p>
+<p>Now suppose each high-level step has 3 refinements and each refinement covers 4 primitive actions. The plan needs only 3 high-level steps, so there are <span class="m">3^3 = 27</span> combinations.</p>
+</div>
+<p>The knowledge about how tasks break down comes from people or from past plans. That is why HTN planning is popular in practice: experts can write down the methods they already use.</p>
+</section>
+
+<section id="refinement">
+<h2>Refining high-level actions</h2>
+<p>The planner starts with a single action, such as <span class="m">Act</span>, and keeps replacing HLAs until only primitive actions are left.</p>
+<ol><li>Begin with the plan <span class="m">[Act]</span>.</li><li>Find the first HLA in the plan. If there is none, check whether the plan reaches the goal.</li><li>Replace it by one of its refinements.</li><li>If that fails, go back and try another refinement.</li></ol>
+<p>An <strong>implementation</strong> of an HLA is a version made only of primitive actions. An HLA achieves a goal if <em>at least one</em> of its implementations does, because the agent can choose which one to use.</p>
+<div class="example">
+<h3>Example: refining until it works</h3>
+<p>The goal is to be at the airport. You have no car but you have money.</p>
+<div class="scroll"><table><thead><tr><th>Plan</th><th>Result</th></tr></thead><tbody>
+<tr><td>[Go(Home, Airport)]</td><td>High-level, so refine it</td></tr>
+<tr><td>[Drive to car park, Take shuttle]</td><td>Fails: driving needs a car</td></tr>
+<tr><td>[Call taxi, Ride, Pay]</td><td>All steps are primitive, their preconditions hold and the goal is reached</td></tr>
+</tbody></table></div>
+</div>
+<p>Refinements may also be <strong>recursive</strong>. "Walk to the shop" can mean "take one step, then walk to the shop", or nothing at all if you are already there.</p>
+<p>A planner can save even more time by deciding at the high level. If it knows the possible effects of each HLA, it can prove that a high-level plan works, or cannot work, before filling in any details.</p>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li>Plan with big actions first, then refine them.</li><li><strong>Mixing up HLAs and primitive actions.</strong> If the agent cannot do it directly, it is high-level.</li><li><strong>Thinking every refinement must work.</strong> One is enough, because the agent chooses.</li><li><strong>Expecting the plan to be optimal.</strong> The planner finds only what its refinements allow.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>Give two refinements of the HLA "Have lunch".</summary><p>For example: [Cook, Eat] and [Go to café, Order, Eat, Pay].</p></details>
+<details><summary>"Press the lift button" is something a robot can do directly. Is it primitive or high-level?</summary><p>Primitive.</p></details>
+<details><summary>An HLA has three implementations and one reaches the goal. Does the HLA achieve the goal?</summary><p>Yes, because the agent can choose that one.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

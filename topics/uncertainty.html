@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uncertainty and probabilistic reasoning</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="uncertainty">
+<div class="page">
+<main>
+<h1>Uncertainty and probabilistic reasoning</h1>
+<p class="lead">Real agents rarely know everything. Probability lets them act sensibly anyway and change their minds when evidence arrives.</p>
+
+<section id="probability">
+<h2>Probability basics</h2>
+<p>Logic struggles with a rule like "toothache means cavity". Many toothaches have other causes, and nobody can list them all. Probability summarises what we do not know: "80% of patients with a toothache have a cavity".</p>
+<p>An agent under uncertainty should choose the action with the highest <strong>expected utility</strong>: the average benefit, weighted by probability.</p>
+<div class="scroll"><table><thead><tr><th>Notation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="m">P(A)</span></td><td>Prior probability of A, before any evidence</td></tr>
+<tr><td><span class="m">P(\neg A) = 1 - P(A)</span></td><td>Probability that A is false</td></tr>
+<tr><td><span class="m">P(A, B)</span></td><td>Joint probability: both A and B</td></tr>
+<tr><td><span class="m">P(A \mid B)</span></td><td>Conditional probability: A, given that B is true</td></tr>
+</tbody></table></div>
+<div class="dm">P(A \mid B) = \frac{P(A, B)}{P(B)}</div>
+<div class="example">
+<h3>Example: reading a joint table</h3>
+<div class="scroll"><table><thead><tr><th></th><th>Toothache</th><th>No toothache</th><th>Total</th></tr></thead><tbody>
+<tr><td><strong>Cavity</strong></td><td>0.12</td><td>0.08</td><td>0.20</td></tr>
+<tr><td><strong>No cavity</strong></td><td>0.08</td><td>0.72</td><td>0.80</td></tr>
+<tr><td><strong>Total</strong></td><td>0.20</td><td>0.80</td><td>1.00</td></tr>
+</tbody></table></div>
+<ul><li><span class="m">P(cavity) = 0.12 + 0.08 = 0.20</span>. Adding along a row like this is <strong>marginalisation</strong>.</li><li><span class="m">P(cavity \mid toothache) = 0.12 / 0.20 = 0.6</span>.</li></ul>
+<p>The toothache raised the probability of a cavity from 0.2 to 0.6.</p>
+</div>
+<p>A and B are <strong>independent</strong> if knowing one tells you nothing about the other. Then <span class="m">P(A, B) = P(A)\,P(B)</span>.</p>
+</section>
+
+<section id="bayes">
+<h2>Bayes' rule</h2>
+<p>We often know how likely the <em>evidence</em> is given the cause, but we want the <em>cause</em> given the evidence. Bayes' rule turns one into the other:</p>
+<div class="dm">P(cause \mid evidence) = \frac{P(evidence \mid cause)\,P(cause)}{P(evidence)}</div>
+<div class="example">
+<h3>Example: a medical test</h3>
+<p>A disease affects 1% of people. The test detects 90% of ill people, but it is also positive for 5% of healthy people. You test positive. How likely is it that you are ill?</p>
+<div class="dm">P(+) = 0.90(0.01) + 0.05(0.99) = 0.009 + 0.0495 = 0.0585</div>
+<div class="dm">P(ill \mid +) = \frac{0.009}{0.0585} \approx 0.154</div>
+<p>Only about 15%. The disease is rare, so there are far more healthy people with false alarms than ill people.</p>
+</div>
+<figure><div class="viz"><div class="range"><label for="prior">People who have the disease</label><output id="prior-out" for="prior"></output><input type="range" id="prior" min="1" max="50" value="1"><span></span><label for="hit">Ill people who test positive</label><output id="hit-out" for="hit"></output><input type="range" id="hit" min="50" max="100" value="90"><span></span><label for="false">Healthy people who test positive</label><output id="false-out" for="false"></output><input type="range" id="false" min="0" max="30" value="5"><span></span></div><div class="meter" id="bayes-bar"></div><p id="bayes-text" aria-live="polite"></p></div><figcaption>Move the sliders. The bar shows the probability of illness after a positive test. The first slider makes the biggest difference.</figcaption></figure>
+</section>
+
+<section id="naive-bayes">
+<h2>Naive Bayes</h2>
+<p>With several pieces of evidence, a full table becomes huge. <strong>Naive Bayes</strong> makes a simplifying assumption: once the cause is known, the pieces of evidence are independent of each other.</p>
+<div class="dm">P(C \mid e_1, \dots, e_n) \propto P(C) \prod_i P(e_i \mid C)</div>
+<p>It is called naive because the assumption is rarely exactly true. It often works well anyway, for example in spam filters.</p>
+<div class="example">
+<h3>Example: flu or cold?</h3>
+<p>A patient has a fever and a cough.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Prior</th><th><span class="m">P(fever \mid \cdot)</span></th><th><span class="m">P(cough \mid \cdot)</span></th></tr></thead><tbody>
+<tr><td>Flu</td><td>0.3</td><td>0.9</td><td>0.8</td></tr>
+<tr><td>Cold</td><td>0.7</td><td>0.2</td><td>0.6</td></tr>
+</tbody></table></div>
+<p>Multiply along each row:</p>
+<ul><li>Flu: <span class="m">0.3 \times 0.9 \times 0.8 = 0.216</span></li><li>Cold: <span class="m">0.7 \times 0.2 \times 0.6 = 0.084</span></li></ul>
+<p>These do not add up to 1, so divide by their sum, 0.300. This is called <strong>normalising</strong>.</p>
+<ul><li><span class="m">P(flu \mid fever, cough) = 0.216 / 0.300 = 0.72</span></li><li><span class="m">P(cold \mid fever, cough) = 0.084 / 0.300 = 0.28</span></li></ul>
+<p>Cold was more likely at first, but the evidence points to flu.</p>
+</div>
+</section>
+
+<section id="networks">
+<h2>Bayesian networks</h2>
+<p>A <strong>Bayesian network</strong> is a diagram of what directly influences what. Each node is a variable, each arrow goes from an influence to its effect, and each node has a table of probabilities given its parents.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Diagram"><svg viewBox="0 0 640 330" role="img" aria-label="Burglary alarm Bayesian network" style="min-width:500px;max-width:736px"><rect class="node " x="120" y="19" width="120" height="42" rx="3"/><text x="180" y="45" font-size="15" text-anchor="middle" class="">Burglary</text><rect class="node " x="400" y="19" width="120" height="42" rx="3"/><text x="460" y="45" font-size="15" text-anchor="middle" class="">Earthquake</text><rect class="node frontier" x="265" y="129" width="110" height="42" rx="3"/><text x="320" y="155" font-size="15" text-anchor="middle" class="">Alarm</text><rect class="node " x="120" y="239" width="120" height="42" rx="3"/><text x="180" y="265" font-size="15" text-anchor="middle" class="">John calls</text><rect class="node " x="400" y="239" width="120" height="42" rx="3"/><text x="460" y="265" font-size="15" text-anchor="middle" class="">Mary calls</text><path class="arrow" d="M205 61L290 129"/><path class="tip" d="M290 129L285.2 120.2L280.4 126.3z"/><path class="arrow" d="M435 61L350 129"/><path class="tip" d="M350 129L359.6 126.3L354.8 120.2z"/><path class="arrow" d="M290 171L205 239"/><path class="tip" d="M205 239L214.6 236.3L209.8 230.2z"/><path class="arrow" d="M350 171L435 239"/><path class="tip" d="M435 239L430.2 230.2L425.4 236.3z"/><text x="62" y="45" font-size="14" text-anchor="middle" class="q halo">P(B) = 0.001</text><text x="578" y="45" font-size="14" text-anchor="middle" class="q halo">P(E) = 0.002</text><text x="180" y="302" font-size="14" text-anchor="middle" class="q">0.90 if alarm, 0.05 if not</text><text x="460" y="302" font-size="14" text-anchor="middle" class="q">0.70 if alarm, 0.01 if not</text></svg></div><figcaption>The burglary alarm network from AIMA. Your neighbours John and Mary promise to call if they hear the alarm.</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>Burglary</th><th>Earthquake</th><th><span class="m">P(alarm)</span></th></tr></thead><tbody>
+<tr><td>true</td><td>true</td><td>0.95</td></tr>
+<tr><td>true</td><td>false</td><td>0.94</td></tr>
+<tr><td>false</td><td>true</td><td>0.29</td></tr>
+<tr><td>false</td><td>false</td><td>0.001</td></tr>
+</tbody></table></div>
+<p>The network means that the joint probability is the product of each node given its parents:</p>
+<div class="dm">P(x_1, \dots, x_n) = \prod_i P(x_i \mid parents(X_i))</div>
+<div class="example">
+<h3>Example: a false alarm</h3>
+<p>What is the probability that the alarm sounds, both neighbours call, and there is no burglary and no earthquake?</p>
+<div class="dm">P(j, m, a, \neg b, \neg e) = P(j \mid a)\,P(m \mid a)\,P(a \mid \neg b, \neg e)\,P(\neg b)\,P(\neg e)</div>
+<div class="dm">= 0.90 \times 0.70 \times 0.001 \times 0.999 \times 0.998 \approx 0.000628</div>
+</div>
+<p>The network saves space. A full table for five true-or-false variables needs <span class="m">2^5 - 1 = 31</span> numbers. This network needs <span class="m">1 + 1 + 4 + 2 + 2 = 10</span>.</p>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li><strong>Swapping the condition.</strong> <span class="m">P(ill \mid +)</span> and <span class="m">P(+ \mid ill)</span> are different: 15% and 90% in our example.</li><li><strong>Ignoring the prior.</strong> Even strong evidence for something rare may leave it unlikely.</li><li><strong>Forgetting to normalise</strong> in Naive Bayes when a probability is asked for.</li><li><strong>Using a node's children in its table.</strong> Each node depends on its parents.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>P(A, B) = 0.2 and P(B) = 0.5. What is P(A | B)?</summary><p>0.2 / 0.5 = 0.4.</p></details>
+<details><summary>Two causes score 0.06 and 0.02 in Naive Bayes. What are the final probabilities?</summary><p>Divide by 0.08: 0.75 and 0.25.</p></details>
+<details><summary>In the alarm network, what is P(j | a) if we also know there was a burglary?</summary><p>Still 0.90. Once we know the alarm sounded, John's call does not depend on its cause.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/steps.js"></script>
+<script src="../assets/uncertainty.js"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State of the art, risks and benefits</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="state-of-the-art">
+<div class="page">
+<main>
+<h1>State of the art, risks and benefits</h1>
+<p class="lead">From about 2011, deep learning changed what AI could do. This page covers what works, what does not, and what to be careful about.</p>
+
+<section id="deep-era">
+<h2>The deep learning era</h2>
+<p><strong>Deep learning</strong> uses neural networks with many layers. The idea was old, but three things came together to make it work: large datasets, fast graphics processors, and better training methods.</p>
+<div class="scroll"><table><thead><tr><th>Year</th><th>Milestone</th></tr></thead><tbody>
+<tr><td>1997</td><td>IBM's Deep Blue beats world chess champion Garry Kasparov. It relies on search, not deep learning.</td></tr>
+<tr><td>2012</td><td>The AlexNet network wins the ImageNet image recognition contest by a wide margin.</td></tr>
+<tr><td>2016</td><td>AlphaGo beats Lee Sedol at Go, combining deep networks with Monte Carlo tree search.</td></tr>
+<tr><td>2017</td><td>The transformer design is published. It later becomes the basis of large language models.</td></tr>
+<tr><td>2020</td><td>AlphaFold 2 predicts protein structures with accuracy close to laboratory methods for many proteins.</td></tr>
+<tr><td>2022</td><td>ChatGPT brings large language models to the general public.</td></tr>
+</tbody></table></div>
+<div class="example">
+<h3>Example: rules versus learning</h3>
+<p>To detect spam with <strong>hand-written rules</strong>, you might block messages containing "free prize". Senders then write "fr3e pr1ze" and get through. A <strong>learning</strong> system is given thousands of messages marked spam or not spam and finds the patterns itself. When spam changes, you retrain it with new examples.</p>
+</div>
+</section>
+
+<section id="can-cannot">
+<h2>What AI can and cannot do</h2>
+<p>Modern AI is strong when a task is well defined, has plenty of data and allows some errors. It is weak when a situation is unlike its training data or when a mistake is very costly.</p>
+<div class="scroll"><table><thead><tr><th>Works well</th><th>Still difficult</th></tr></thead><tbody>
+<tr><td>Recognising objects and faces in clear images</td><td>Understanding unusual scenes as reliably as people do</td></tr>
+<tr><td>Turning speech into text</td><td>Heavy background noise, rare languages and accents</td></tr>
+<tr><td>Translating common languages</td><td>Subtle meaning, humour and culture</td></tr>
+<tr><td>Playing games with fixed rules</td><td>Open-ended goals with unclear rules</td></tr>
+<tr><td>Drafting text and code</td><td>Guaranteeing that every statement is true</td></tr>
+</tbody></table></div>
+<p>Almost all systems today are <strong>narrow AI</strong>: built or trained for a limited range of tasks. <strong>Artificial general intelligence</strong> means a system that can handle any intellectual task a person can. Experts disagree about how close it is.</p>
+<div class="example">
+<h3>Example: a fluent but wrong answer</h3>
+<p>Ask a language model for three books on a rare topic and it may invent a title with a realistic author. It has learned what book titles look like, but it does not automatically check that a book exists. Always verify facts that matter.</p>
+</div>
+</section>
+
+<section id="risks">
+<h2>Risks and benefits</h2>
+<div class="scroll"><table><thead><tr><th>Area</th><th>Benefit</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Safety</td><td>Driver assistance can prevent crashes</td><td>Failures in unusual situations</td></tr>
+<tr><td>Fairness</td><td>Consistent treatment of similar cases</td><td>Biased data leads to biased decisions</td></tr>
+<tr><td>Work</td><td>Removes repetitive tasks, creates new jobs</td><td>Some jobs shrink or disappear</td></tr>
+<tr><td>Privacy</td><td>Personalised services</td><td>Mass surveillance and data leaks</td></tr>
+<tr><td>Information</td><td>Easier access to knowledge</td><td>Convincing false images and text</td></tr>
+</tbody></table></div>
+<div class="example">
+<h3>Example: how bias enters</h3>
+<p>A company trains a hiring tool on ten years of past decisions. If mostly men were hired in those years, the tool can learn to prefer men, although nobody wrote such a rule. The data carried the bias.</p>
+</div>
+<p>Unit 7 covers ethics in more detail.</p>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li>Data, computing power and better training made deep learning practical.</li><li><strong>Calling every AI system deep learning.</strong> Deep Blue won by search.</li><li><strong>Treating confidence as correctness.</strong> A system can be sure and wrong.</li><li><strong>Thinking bias needs a biased programmer.</strong> Biased data is enough.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>Name the three things that made deep learning succeed.</summary><p>Large datasets, fast processors such as GPUs, and better training methods.</p></details>
+<details><summary>Is a chess program that beats every human an example of general intelligence?</summary><p>No. It is narrow AI, because it can only play chess.</p></details>
+<details><summary>A face recognition system works poorly for one group of people. What is a likely cause?</summary><p>That group was probably under-represented in the training data.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI ethics and human-AI interaction</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="ethics">
+<div class="page">
+<main>
+<h1>AI ethics and human-AI interaction</h1>
+<p class="lead">AI systems affect real people. This page covers the main principles for building them responsibly, and how to design them so that people can use them well.</p>
+
+<section id="ethics">
+<h2>Ethical principles</h2>
+<div class="scroll"><table><thead><tr><th>Principle</th><th>Question to ask</th><th>What can go wrong</th></tr></thead><tbody>
+<tr><td>Fairness</td><td>Does it treat groups of people equally well?</td><td>A hiring tool prefers men because past hiring did</td></tr>
+<tr><td>Transparency</td><td>Can people find out how a decision was made?</td><td>A loan is refused without any reason</td></tr>
+<tr><td>Privacy</td><td>Is personal data collected with consent and protected?</td><td>Photos used for face recognition without asking</td></tr>
+<tr><td>Safety</td><td>What happens when it fails?</td><td>A car does not recognise an unusual obstacle</td></tr>
+<tr><td>Accountability</td><td>Who is responsible for the result?</td><td>Everyone blames "the algorithm"</td></tr>
+<tr><td>Benefit to people</td><td>Who gains and who loses?</td><td>Jobs disappear without support for workers</td></tr>
+</tbody></table></div>
+<div class="example">
+<h3>Example: measuring fairness</h3>
+<p>A bank's system judges 100 applicants from group A and 100 from group B. The two groups are equally able to repay.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Approved</th><th>Approval rate</th></tr></thead><tbody>
+<tr><td>Group A</td><td>80 of 100</td><td>80%</td></tr>
+<tr><td>Group B</td><td>60 of 100</td><td>60%</td></tr>
+</tbody></table></div>
+<p>The ratio is <span class="m">60/80 = 0.75</span>. A common rule of thumb looks more closely when this ratio is below 0.8. That does not prove the system is unfair, but it is a reason to investigate.</p>
+</div>
+<div class="example">
+<h3>Example: removing a column is not enough</h3>
+<p>The bank deletes "gender" and "ethnic group" from its data. The system can still be unfair, because other data, such as the postcode or the school attended, may reveal the same thing. These are called <strong>proxies</strong>. The solution is to measure the results for each group, not only to hide the column.</p>
+</div>
+<p><strong>Bias can enter at every stage:</strong></p>
+<ol class="flow"><li>Data: some groups missing</li><li>Labels: past prejudice</li><li>Model: optimises only average accuracy</li><li>Use: applied where it was never tested</li></ol>
+<p><strong>Regulation.</strong> The European Union's AI Act, in force since August 2024 with rules that apply in stages, sorts systems by risk:</p>
+<div class="scroll"><table><thead><tr><th>Risk level</th><th>Example</th><th>Rule</th></tr></thead><tbody>
+<tr><td>Unacceptable</td><td>Governments scoring citizens by their behaviour</td><td>Banned</td></tr>
+<tr><td>High</td><td>Hiring, credit, medical devices</td><td>Strict testing, records and human oversight</td></tr>
+<tr><td>Limited</td><td>Chatbots</td><td>People must be told it is an AI</td></tr>
+<tr><td>Minimal</td><td>Spam filters, video games</td><td>No special rules</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="interaction">
+<h2>Human-AI interaction</h2>
+<p>A system can be accurate and still fail because people misunderstand it. Two opposite problems are common:</p>
+<ul><li><strong>Over-trust</strong> (automation bias): following the system even when it is clearly wrong.</li><li><strong>Under-trust:</strong> ignoring it even when it is right.</li></ul>
+<p>The aim is trust that matches how reliable the system really is.</p>
+<div class="scroll"><table><thead><tr><th>Design principle</th><th>Example</th></tr></thead><tbody>
+<tr><td>Say what it can and cannot do</td><td>"I can help with orders, but not with refunds"</td></tr>
+<tr><td>Show how sure it is</td><td>"80% likely to be a benign mole. Please see a doctor"</td></tr>
+<tr><td>Explain in simple words</td><td>"Refused because your income is below the limit"</td></tr>
+<tr><td>Make it easy to correct</td><td>An "undo" button, or a way to edit the suggestion</td></tr>
+<tr><td>Keep people in control of serious decisions</td><td>A doctor confirms every diagnosis</td></tr>
+<tr><td>Say that it is an AI</td><td>"You are talking to an automated assistant"</td></tr>
+</tbody></table></div>
+<p>People can be involved in different ways:</p>
+<div class="scroll"><table><thead><tr><th>Role</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+<tr><td>Human in the loop</td><td>A person approves each decision</td><td>A judge decides, with software giving information</td></tr>
+<tr><td>Human on the loop</td><td>The system acts, a person watches and can stop it</td><td>An operator supervises delivery robots</td></tr>
+<tr><td>Human out of the loop</td><td>The system acts alone</td><td>A spam filter</td></tr>
+</tbody></table></div>
+<div class="example">
+<h3>Example: choosing the right role</h3>
+<p>Ask how serious a mistake is and whether it can be undone. A wrongly filtered email can be found in the spam folder, so the system can act alone. A wrong cancer diagnosis may cost a life, so a person must decide.</p>
+</div>
+<div class="example">
+<h3>Example: a small change in design</h3>
+<p>A medical tool shows its answer before the doctor has looked at the scan. Doctors tend to agree with it, even when it is wrong. If the doctor first writes down an opinion and only then sees the answer, a disagreement becomes visible and can be discussed.</p>
+</div>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li>Fairness, transparency, privacy, safety, accountability and benefit to people.</li><li><strong>"The computer is neutral."</strong> It repeats the patterns in its data.</li><li><strong>"The algorithm decided."</strong> People chose the data, the goal and where to use it, so people are responsible.</li><li><strong>Adding a human who only clicks "approve".</strong> Oversight works only if the person has the time, information and power to disagree.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>A face recognition system works well on average but poorly for one group. Which principle is broken, and what would you do?</summary><p>Fairness. Measure the error for each group, add better training data, and do not use the system until the gap is closed.</p></details>
+<details><summary>A driver watches a film because the car "drives itself", although it is only a level 2 system. What is this called?</summary><p>Over-trust, or automation bias.</p></details>
+<details><summary>Should an AI that suggests exam grades be in, on or out of the loop with a human?</summary><p>A human should be in the loop. Grades matter to students, and a mistake can be serious.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

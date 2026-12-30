@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First-order logic</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="first-order-logic">
+<div class="page">
+<main>
+<h1>First-order logic</h1>
+<p class="lead">Propositional logic treats a whole statement as one symbol. First-order logic looks inside it, at objects and how they are related.</p>
+
+<section id="syntax">
+<h2>Syntax and semantics</h2>
+<p>To say "every student has an ID" in propositional logic, you need one symbol for every student. <strong>First-order logic (FOL)</strong> says it once, for all of them.</p>
+<div class="scroll"><table><thead><tr><th>Element</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+<tr><td>Constant</td><td>A particular object</td><td><span class="m">Sara</span>, <span class="m">Lahore</span></td></tr>
+<tr><td>Predicate</td><td>A property or relation, true or false</td><td><span class="m">Student(Sara)</span>, <span class="m">Likes(Sara, Tea)</span></td></tr>
+<tr><td>Function</td><td>Gives back an object</td><td><span class="m">MotherOf(Sara)</span></td></tr>
+<tr><td>Variable</td><td>Stands for any object</td><td><span class="m">x</span>, <span class="m">y</span></td></tr>
+<tr><td>Quantifier</td><td>How many objects</td><td><span class="m">\forall</span> (for all), <span class="m">\exists</span> (there exists)</td></tr>
+</tbody></table></div>
+<p>A <strong>term</strong> names an object: <span class="m">Sara</span>, <span class="m">x</span> or <span class="m">MotherOf(Sara)</span>. An <strong>atomic sentence</strong> is a predicate with terms: <span class="m">Likes(Sara, Tea)</span>. The connectives <span class="m">\neg, \land, \lor, \Rightarrow, \Leftrightarrow</span> work as before.</p>
+<ul><li><span class="m">\forall x\; P(x)</span> is true if <span class="m">P</span> holds for <em>every</em> object.</li><li><span class="m">\exists x\; P(x)</span> is true if <span class="m">P</span> holds for <em>at least one</em> object.</li></ul>
+<div class="example">
+<h3>Example: predicate or function?</h3>
+<p><span class="m">Brother(Ali, Sara)</span> is a predicate: it is true or false. <span class="m">MotherOf(Sara)</span> is a function: it stands for a person. So <span class="m">Kind(MotherOf(Sara))</span> makes sense, but <span class="m">Kind(Brother(Ali, Sara))</span> does not.</p>
+</div>
+</section>
+
+<section id="using">
+<h2>Representing facts</h2>
+<div class="scroll"><table><thead><tr><th>English</th><th>First-order logic</th></tr></thead><tbody>
+<tr><td>Every student is clever.</td><td><span class="m">\forall x\; Student(x) \Rightarrow Clever(x)</span></td></tr>
+<tr><td>Some student is clever.</td><td><span class="m">\exists x\; Student(x) \land Clever(x)</span></td></tr>
+<tr><td>No student is lazy.</td><td><span class="m">\forall x\; Student(x) \Rightarrow \neg Lazy(x)</span></td></tr>
+<tr><td>Everyone likes someone.</td><td><span class="m">\forall x\, \exists y\; Likes(x, y)</span></td></tr>
+<tr><td>There is someone whom everyone likes.</td><td><span class="m">\exists y\, \forall x\; Likes(x, y)</span></td></tr>
+<tr><td>Ali has a sister who is a doctor.</td><td><span class="m">\exists x\; Sister(x, Ali) \land Doctor(x)</span></td></tr>
+</tbody></table></div>
+<p>Remember this pattern: <span class="m">\forall</span> goes with <span class="m">\Rightarrow</span>, and <span class="m">\exists</span> goes with <span class="m">\land</span>.</p>
+<div class="example">
+<h3>Example: what goes wrong with the other connective</h3>
+<p><span class="m">\forall x\; Student(x) \land Clever(x)</span> says that everything in the world is a student and clever, including tables and trees.</p>
+<p><span class="m">\exists x\; Student(x) \Rightarrow Clever(x)</span> is true as soon as there is one object that is <em>not</em> a student, because the left side is then false. It says almost nothing.</p>
+</div>
+<p><strong>Order matters.</strong> "Everyone likes someone" allows a different person each time. "There is someone whom everyone likes" needs one person liked by all. The second implies the first, but not the other way round.</p>
+<p>The quantifiers are linked by negation:</p>
+<div class="dm">\neg \forall x\; P(x) \equiv \exists x\; \neg P(x) \qquad \neg \exists x\; P(x) \equiv \forall x\; \neg P(x)</div>
+<p>"Not everyone passed" is the same as "someone did not pass".</p>
+<div class="example">
+<h3>Example: a small family KB</h3>
+<div class="dm">\forall x, y\; Parent(x, y) \Leftrightarrow Child(y, x)</div>
+<div class="dm">\forall x, z\; Grandparent(x, z) \Leftrightarrow \exists y\; Parent(x, y) \land Parent(y, z)</div>
+<div class="dm">\forall x, y\; Sibling(x, y) \Leftrightarrow x \neq y \land \exists p\; Parent(p, x) \land Parent(p, y)</div>
+<p>The <span class="m">x \neq y</span> matters. Without it, everyone with a parent would be their own sibling.</p>
+</div>
+</section>
+
+<section id="engineering">
+<h2>Knowledge engineering</h2>
+<p><strong>Knowledge engineering</strong> is the process of building a knowledge base for a particular area.</p>
+<ol><li>Identify the questions the KB must answer.</li><li>Collect the relevant knowledge, often from experts.</li><li>Choose the vocabulary: predicates, functions and constants.</li><li>Write the general rules of the area.</li><li>Describe the particular problem.</li><li>Ask questions and look at the answers.</li><li>Find and fix the errors.</li></ol>
+<div class="example">
+<h3>Example: a library KB</h3>
+<div class="scroll"><table><thead><tr><th>Step</th><th>Library</th></tr></thead><tbody>
+<tr><td>Questions</td><td>Can Sara borrow this book?</td></tr>
+<tr><td>Knowledge</td><td>Members can borrow a book if it is available and they have no fines</td></tr>
+<tr><td>Vocabulary</td><td><span class="m">Member(x)</span>, <span class="m">Available(b)</span>, <span class="m">HasFine(x)</span>, <span class="m">CanBorrow(x, b)</span></td></tr>
+<tr><td>General rule</td><td><span class="m">\forall x, b\; Member(x) \land Available(b) \land \neg HasFine(x) \Rightarrow CanBorrow(x, b)</span></td></tr>
+<tr><td>This problem</td><td><span class="m">Member(Sara)</span>, <span class="m">Available(Book1)</span>, <span class="m">\neg HasFine(Sara)</span></td></tr>
+<tr><td>Ask</td><td><span class="m">CanBorrow(Sara, Book1)</span>: true</td></tr>
+<tr><td>Fix</td><td>The rule let people borrow reference books, so add <span class="m">\neg Reference(b)</span></td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li><strong>∀ with ∧, or ∃ with ⇒.</strong> Nearly always wrong.</li><li><strong>Swapping quantifiers.</strong> <span class="m">\forall x\, \exists y</span> and <span class="m">\exists y\, \forall x</span> are different.</li><li><strong>Using a function where a predicate belongs.</strong> A function gives an object, not true or false.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>Write in FOL: every dog has an owner.</summary><p>∀x Dog(x) ⇒ ∃y Owns(y, x)</p></details>
+<details><summary>Write in FOL: some birds cannot fly.</summary><p>∃x Bird(x) ∧ ¬CanFly(x)</p></details>
+<details><summary>What is the negation of "all exams are easy"?</summary><p>Some exam is not easy: ∃x Exam(x) ∧ ¬Easy(x)</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

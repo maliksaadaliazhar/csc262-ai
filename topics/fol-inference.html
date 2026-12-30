@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inference in first-order logic</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="fol-inference">
+<div class="page">
+<main>
+<h1>Inference in first-order logic</h1>
+<p class="lead">To reason with first-order rules, we must match general statements about variables to particular objects. That matching is called unification.</p>
+
+<section id="unification">
+<h2>Unification and lifting</h2>
+<p>One idea is to replace every variable by every possible object and then use propositional logic. This works, but it can produce a huge number of sentences. <strong>Lifting</strong> avoids it: we keep the variables and fill in only what each step needs.</p>
+<p><strong>Unification</strong> finds a <strong>substitution</strong> that makes two expressions identical. We write a substitution as <span class="m">\{x/Sara\}</span>: replace <span class="m">x</span> by <span class="m">Sara</span>.</p>
+<div class="scroll"><table><thead><tr><th>Expression 1</th><th>Expression 2</th><th>Unifier</th></tr></thead><tbody>
+<tr><td><span class="m">Knows(Ali, x)</span></td><td><span class="m">Knows(Ali, Sara)</span></td><td><span class="m">\{x/Sara\}</span></td></tr>
+<tr><td><span class="m">Knows(Ali, x)</span></td><td><span class="m">Knows(y, Bilal)</span></td><td><span class="m">\{x/Bilal,\; y/Ali\}</span></td></tr>
+<tr><td><span class="m">Knows(Ali, x)</span></td><td><span class="m">Knows(y, MotherOf(y))</span></td><td><span class="m">\{y/Ali,\; x/MotherOf(Ali)\}</span></td></tr>
+<tr><td><span class="m">Knows(Ali, x)</span></td><td><span class="m">Knows(x, Sara)</span></td><td>Fails: <span class="m">x</span> cannot be both <span class="m">Ali</span> and <span class="m">Sara</span></td></tr>
+<tr><td><span class="m">Knows(Ali, x)</span></td><td><span class="m">Likes(Ali, Sara)</span></td><td>Fails: different predicates</td></tr>
+</tbody></table></div>
+<p>The fourth case fails only because both expressions happen to use the name <span class="m">x</span>. Rename the variable in one of them first (<strong>standardising apart</strong>): <span class="m">Knows(Ali, x)</span> and <span class="m">Knows(z, Sara)</span> unify with <span class="m">\{z/Ali,\; x/Sara\}</span>.</p>
+<p>A variable also cannot be unified with a term that contains it, such as <span class="m">x</span> with <span class="m">MotherOf(x)</span>. Checking for this is called the <strong>occurs check</strong>.</p>
+<p>When several unifiers exist, use the <strong>most general</strong> one, which commits to as little as possible. For <span class="m">Knows(Ali, x)</span> and <span class="m">Knows(y, z)</span>, choose <span class="m">\{y/Ali,\; x/z\}</span>, and do not guess a particular person for <span class="m">z</span>.</p>
+</section>
+
+<section id="fol-chaining">
+<h2>Chaining in FOL</h2>
+<p><strong>Generalised modus ponens</strong> is modus ponens with unification. If the conditions of a rule can be unified with known facts, you may add the conclusion with the same substitution applied.</p>
+<p>Our example KB for the rest of this page:</p>
+<ul><li>Rule: <span class="m">Parent(x, y) \land Parent(y, z) \Rightarrow Grandparent(x, z)</span></li><li>Fact 1: <span class="m">Parent(Sara, Ali)</span></li><li>Fact 2: <span class="m">Parent(Ali, Hina)</span></li></ul>
+<div class="example">
+<h3>Example: forward chaining</h3>
+<ol><li>Unify <span class="m">Parent(x, y)</span> with fact 1: <span class="m">\{x/Sara,\; y/Ali\}</span>.</li><li>The second condition is now <span class="m">Parent(Ali, z)</span>. Unify it with fact 2: <span class="m">\{z/Hina\}</span>.</li><li>Both conditions hold, so add <span class="m">Grandparent(Sara, Hina)</span>.</li></ol>
+</div>
+<div class="example">
+<h3>Example: backward chaining</h3>
+<p>Question: who is a grandparent of Hina? The goal is <span class="m">Grandparent(w, Hina)</span>.</p>
+<ol><li>Unify the goal with the conclusion of the rule: <span class="m">\{x/w,\; z/Hina\}</span>.</li><li>New goals: <span class="m">Parent(w, y)</span> and <span class="m">Parent(y, Hina)</span>.</li><li><span class="m">Parent(y, Hina)</span> matches fact 2: <span class="m">\{y/Ali\}</span>.</li><li><span class="m">Parent(w, Ali)</span> matches fact 1: <span class="m">\{w/Sara\}</span>.</li></ol>
+<p>The answer is Sara. Backward chaining gives more than yes or no: the substitution is the answer. This is how the language Prolog works.</p>
+</div>
+<p>Both methods need rules in a special form, <strong>definite clauses</strong>: some conditions joined by AND, leading to exactly one positive conclusion.</p>
+</section>
+
+<section id="fol-resolution">
+<h2>Resolution in FOL</h2>
+<p>Resolution works for any sentence, not only definite clauses. The steps are the same as before, with two additions: remove the quantifiers when converting to CNF, and unify when cancelling literals.</p>
+<p>To remove <span class="m">\exists</span>, use <strong>Skolemisation</strong>: give the unknown object a name.</p>
+<ul><li><span class="m">\exists x\; King(x)</span> becomes <span class="m">King(K1)</span>, where <span class="m">K1</span> is a new constant.</li><li><span class="m">\forall x\, \exists y\; Mother(y, x)</span> becomes <span class="m">Mother(F(x), x)</span>. The mother depends on <span class="m">x</span>, so we need a function, not a constant.</li></ul>
+<p>After that, all remaining variables are universal, and <span class="m">\forall</span> can simply be dropped.</p>
+<div class="example">
+<h3>Example: prove Grandparent(Sara, Hina)</h3>
+<p>The clauses, including the negated goal, are:</p>
+<ol><li><span class="m">\neg Parent(x, y) \lor \neg Parent(y, z) \lor Grandparent(x, z)</span></li><li><span class="m">Parent(Sara, Ali)</span></li><li><span class="m">Parent(Ali, Hina)</span></li><li><span class="m">\neg Grandparent(Sara, Hina)</span></li></ol>
+<div class="scroll"><table><thead><tr><th>Resolve</th><th>Substitution</th><th>Result</th></tr></thead><tbody>
+<tr><td>1 and 4</td><td><span class="m">\{x/Sara,\; z/Hina\}</span></td><td>5: <span class="m">\neg Parent(Sara, y) \lor \neg Parent(y, Hina)</span></td></tr>
+<tr><td>5 and 2</td><td><span class="m">\{y/Ali\}</span></td><td>6: <span class="m">\neg Parent(Ali, Hina)</span></td></tr>
+<tr><td>6 and 3</td><td>none needed</td><td>Empty clause: proved</td></tr>
+</tbody></table></div>
+</div>
+<p>If a sentence is entailed, resolution can find a proof. If it is not, the search may run forever. For this reason, FOL is called <strong>semi-decidable</strong>.</p>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li><strong>Unifying two constants.</strong> <span class="m">Ali</span> and <span class="m">Sara</span> never unify.</li><li><strong>Forgetting to apply the substitution everywhere.</strong> It affects the whole clause, not just the cancelled literal.</li><li><strong>Using a Skolem constant after ∀.</strong> "Everyone has a mother" would become "everyone has the same mother".</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>Unify Teaches(x, AI) with Teaches(Ahmed, y).</summary><p>{x/Ahmed, y/AI}</p></details>
+<details><summary>Do Likes(x, x) and Likes(Ali, Sara) unify?</summary><p>No. x would have to be both Ali and Sara.</p></details>
+<details><summary>Skolemise: every student has a favourite book. ∀x Student(x) ⇒ ∃y Favourite(x, y)</summary><p>Student(x) ⇒ Favourite(x, B(x)), where B is a new function.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

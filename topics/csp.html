@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constraint satisfaction problems</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="csp">
+<div class="page">
+<main>
+<h1>Constraint satisfaction problems</h1>
+<p class="lead">In a constraint satisfaction problem, you give every variable a value without breaking any rule. Sudoku and timetables both fit this pattern.</p>
+
+<section id="definition">
+<h2>Defining a CSP</h2>
+<p>A <strong>constraint satisfaction problem (CSP)</strong> has three parts:</p>
+<ul><li><strong>Variables:</strong> the things to decide.</li><li><strong>Domains:</strong> the possible values of each variable.</li><li><strong>Constraints:</strong> rules about which combinations are allowed.</li></ul>
+<p>A <strong>solution</strong> gives every variable a value (<strong>complete</strong>) and breaks no constraint (<strong>consistent</strong>).</p>
+<div class="example">
+<h3>Example: colouring a map of Australia</h3>
+<p>Colour each region so that no two neighbours have the same colour.</p>
+<div class="scroll"><table><thead><tr><th>Part</th><th>Map colouring</th></tr></thead><tbody>
+<tr><td>Variables</td><td>WA, NT, SA, Q, NSW, V, T</td></tr>
+<tr><td>Domains</td><td>{red, green, blue} for each</td></tr>
+<tr><td>Constraints</td><td>Neighbours differ: WA ≠ NT, WA ≠ SA, NT ≠ SA, NT ≠ Q, SA ≠ Q, SA ≠ NSW, SA ≠ V, Q ≠ NSW, NSW ≠ V</td></tr>
+</tbody></table></div>
+<p>T (Tasmania) is an island with no neighbours, so any colour works.</p>
+</div>
+<div class="example">
+<h3>Example: scheduling exams</h3>
+<p>The variables are the exams, the domains are the time slots, and the constraint is that two exams taken by the same student cannot share a slot. It is the same problem as map colouring, with slots as colours.</p>
+</div>
+<p>A <strong>constraint graph</strong> has a node for each variable and an edge between any two that share a constraint.</p>
+</section>
+
+<section id="backtracking">
+<h2>Backtracking and ordering heuristics</h2>
+<p><strong>Backtracking search</strong> gives a value to one variable at a time. If a variable has no legal value left, it goes back and changes an earlier choice.</p>
+<p>A blind order wastes effort. Three heuristics help:</p>
+<ul><li><strong>Minimum remaining values (MRV):</strong> choose the variable with the <em>fewest</em> legal values. If it is going to fail, find out now.</li><li><strong>Degree heuristic:</strong> to break ties, choose the variable with the most constraints on unassigned variables.</li><li><strong>Least constraining value:</strong> for the chosen variable, try the value that removes the fewest options from its neighbours.</li></ul>
+<p>Notice the contrast: pick the <em>hardest</em> variable, but the <em>easiest</em> value.</p>
+<p><strong>Forward checking</strong> crosses out values from the neighbours after every assignment. If a neighbour has nothing left, backtrack at once.</p>
+<figure><div id="csp-viz"></div><figcaption>Under each region you see its colour, or the colours still allowed. The first order was chosen to run into trouble. The second uses MRV and the degree heuristic.</figcaption></figure>
+<div class="example">
+<h3>Example: the good order on paper</h3>
+<div class="scroll"><table><thead><tr><th>Step</th><th>Region</th><th>Why</th><th>Colour</th></tr></thead><tbody>
+<tr><td>1</td><td>SA</td><td>All have 3 options; SA has the most neighbours (5)</td><td>red</td></tr>
+<tr><td>2</td><td>NT</td><td>2 options left, 2 uncoloured neighbours</td><td>green</td></tr>
+<tr><td>3</td><td>Q</td><td>Only blue is left</td><td>blue</td></tr>
+<tr><td>4</td><td>NSW</td><td>Only green is left</td><td>green</td></tr>
+<tr><td>5</td><td>WA</td><td>Only blue is left</td><td>blue</td></tr>
+<tr><td>6</td><td>V</td><td>Only blue is left</td><td>blue</td></tr>
+<tr><td>7</td><td>T</td><td>No constraints</td><td>red</td></tr>
+</tbody></table></div>
+<p>No backtracking was needed. At step 2, Q and NSW were tied with NT, so any of them would have been a fair choice.</p>
+</div>
+</section>
+
+<section id="min-conflicts">
+<h2>Min-conflicts local search</h2>
+<p><strong>Min-conflicts</strong> starts with a complete assignment, even one that breaks some rules. It then repeats:</p>
+<ol><li>Pick any variable that is in conflict.</li><li>Give it the value that causes the fewest conflicts.</li></ol>
+<div class="example">
+<h3>Example: 4 queens</h3>
+<p>Each variable is a column and its value is the row of the queen. In state [2, 4, 1, 1], the third and fourth queens share row 1. Pick the fourth queen and count the conflicts for each row:</p>
+<div class="scroll"><table><thead><tr><th>Row</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody>
+<tr><td>Conflicts</td><td>1</td><td>3</td><td>0</td><td>1</td></tr>
+</tbody></table></div>
+<p>Move it to row 3. State [2, 4, 1, 3] has no conflicts, so the problem is solved in one step.</p>
+</div>
+<p>Min-conflicts is surprisingly fast for large problems such as the million-queens problem. It is also handy for repairing a timetable when one thing changes. But like other local search, it can get stuck, and it cannot prove that no solution exists. Backtracking can.</p>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li><strong>Mixing up MRV and least constraining value.</strong> MRV chooses the variable. The other chooses its value.</li><li><strong>Stopping at the first dead end.</strong> A dead end means go back one choice, not that there is no solution.</li><li><strong>Listing only the variables.</strong> A CSP definition needs domains and constraints too.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>Variables A, B and C have domains {1,2}, {1,2,3} and {2}. Which does MRV choose first?</summary><p>C, because it has only one value.</p></details>
+<details><summary>X and Y have domain {1,2,3} and the constraint X < Y. We set X = 2. What does forward checking leave for Y?</summary><p>Only 3.</p></details>
+<details><summary>How many complete assignments are there for 7 regions and 3 colours, ignoring constraints?</summary><p>3 to the power 7, which is 2,187.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/steps.js"></script>
+<script src="../assets/csp.js"></script>
+</body>
+</html>

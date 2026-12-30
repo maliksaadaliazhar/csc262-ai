@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monte Carlo tree search and games of chance</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="mcts">
+<div class="page">
+<main>
+<h1>Monte Carlo tree search and games of chance</h1>
+<p class="lead">Some games are too big for minimax, even with pruning. Monte Carlo tree search judges a move by playing many quick random games from it.</p>
+
+<section id="mcts">
+<h2>The four steps of MCTS</h2>
+<p>A <strong>Monte Carlo</strong> method uses repeated random trials to estimate something. For example, to estimate the chance of rolling a total of 7 with two dice, roll them 1,000 times and count.</p>
+<p><strong>Monte Carlo tree search (MCTS)</strong> applies this to games. It repeats four steps for as long as time allows:</p>
+<ol><li><strong>Selection:</strong> starting at the root, follow the most promising child until you reach a node with untried moves.</li><li><strong>Expansion:</strong> add one new child for an untried move.</li><li><strong>Simulation:</strong> play random moves from there to the end of the game.</li><li><strong>Back-propagation:</strong> update the win and visit counts of every node on the path.</li></ol>
+<figure><div id="mcts-viz"></div><figcaption>One round of MCTS. All counts are wins for the player who is choosing at the root.</figcaption></figure>
+<p>Selection must balance two aims. <strong>Exploitation</strong> means following moves that have done well. <strong>Exploration</strong> means trying moves we know little about. The usual formula for this is <strong>UCB1</strong>:</p>
+<div class="dm">UCB1 = \frac{w}{n} + C\sqrt{\frac{\ln N}{n}}</div>
+<p>Here <span class="m">w</span> is wins, <span class="m">n</span> is visits to this child, <span class="m">N</span> is visits to its parent, and <span class="m">C</span> controls how much we explore.</p>
+<div class="example">
+<h3>Example: which child is selected?</h3>
+<p>The root has 10 visits. We use <span class="m">C = 1.4</span>, and <span class="m">\ln 10 = 2.303</span>.</p>
+<div class="scroll"><table><thead><tr><th>Child</th><th>Wins / visits</th><th><span class="m">w/n</span></th><th>Exploration part</th><th>UCB1</th></tr></thead><tbody>
+<tr><td>A</td><td>4 / 6</td><td>0.667</td><td>0.867</td><td>1.53</td></tr>
+<tr><td>B</td><td>2 / 3</td><td>0.667</td><td>1.227</td><td>1.89</td></tr>
+<tr><td>C</td><td>0 / 1</td><td>0.000</td><td>2.124</td><td>2.12</td></tr>
+</tbody></table></div>
+<p>C is chosen, although it lost its only game. One loss is too little evidence to give up on it.</p>
+</div>
+<p>When time runs out, play the move with the <em>most visits</em>. It is a more reliable choice than the highest win rate, which may come from only a few games.</p>
+<p>MCTS does not need an evaluation function, and it can be stopped at any moment. It works well for Go, where each position has around 250 moves. AlphaGo combined it with neural networks. Its weakness is that random play can miss a single critical move.</p>
+<div class="example">
+<h3>Backpropagation: two different things</h3>
+<p>In MCTS, back-propagation means sending a game result up the tree. In neural networks, it means computing gradients. They share a name but are different algorithms.</p>
+</div>
+</section>
+
+<section id="chance">
+<h2>Stochastic and partially observable games</h2>
+<p><strong>Stochastic games</strong> include luck, such as dice in backgammon. Add <strong>chance nodes</strong> to the tree. The value of a chance node is the <em>average</em> of its children, weighted by probability. Minimax with chance nodes is called <strong>expectiminimax</strong>.</p>
+<div class="example">
+<h3>Example: comparing two risky moves</h3>
+<div class="scroll"><table><thead><tr><th>Move</th><th>Possible results</th><th>Expected value</th></tr></thead><tbody>
+<tr><td>A</td><td>10 with probability 0.5, or 0 with probability 0.5</td><td><span class="m">0.5(10) + 0.5(0) = 5</span></td></tr>
+<tr><td>B</td><td>4 with probability 0.9, or 20 with probability 0.1</td><td><span class="m">0.9(4) + 0.1(20) = 5.6</span></td></tr>
+</tbody></table></div>
+<p>MAX prefers B.</p>
+</div>
+<p><strong>Partially observable games</strong> hide part of the state, such as the opponent's cards in poker. A player must consider every situation that fits what has been seen: the <strong>belief state</strong>. Good play includes gathering information, and sometimes bluffing.</p>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li>Selection, expansion, simulation, back-propagation, then repeat.</li><li><strong>Updating only the new node.</strong> Every node on the path to the root is updated.</li><li><strong>Taking the highest win rate at the end.</strong> Take the most visited move.</li><li><strong>Averaging at MIN nodes.</strong> Only chance nodes use the average.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>A child has 3 wins in 4 visits, its parent has 20 visits and C = 1.4. What is its UCB1?</summary><p>0.75 + 1.4 × √(ln 20 / 4) = 0.75 + 1.4 × 0.865 = 1.96.</p></details>
+<details><summary>What happens if C = 0?</summary><p>Selection only exploits: it keeps choosing the child with the best win rate so far and may never discover a better one.</p></details>
+<details><summary>A fair coin gives 8 on heads and 2 on tails. What is the value of the chance node?</summary><p>0.5 × 8 + 0.5 × 2 = 5.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/steps.js"></script>
+<script src="../assets/mcts.js"></script>
+</body>
+</html>

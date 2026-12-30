@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State-space planning and planning graphs</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="state-space-planning">
+<div class="page">
+<main>
+<h1>State-space planning and planning graphs</h1>
+<p class="lead">Once states and actions are written in logic, we can search for a plan forwards from the start, backwards from the goal, or with a structure called a planning graph.</p>
+
+<section id="progression">
+<h2>Forward search</h2>
+<p><strong>Forward search</strong>, or <strong>progression</strong>, starts at the initial state and applies any action whose preconditions hold. It continues until it reaches a state that contains the goal.</p>
+<p>Its weakness is that many possible actions have nothing to do with the goal.</p>
+<div class="example">
+<h3>Example: too many choices</h3>
+<p>You want to buy one particular book online. A forward search with one "buy" action per book has a million possible first steps in a shop with a million books, and only one is useful.</p>
+</div>
+<p>Forward search is still the most common method today, because strong heuristics can tell it which actions look helpful.</p>
+</section>
+
+<section id="regression">
+<h2>Backward search</h2>
+<p><strong>Backward search</strong>, or <strong>regression</strong>, starts from the goal and asks: which action could have achieved part of this, and what must have been true before it?</p>
+<p>An action is worth considering if it is</p>
+<ul><li><strong>relevant:</strong> it adds at least one fact in the goal, and</li><li><strong>consistent:</strong> it does not delete any fact in the goal.</li></ul>
+<p>The new goal is then:</p>
+<div class="dm">g' = (g - Add(a)) \cup Precond(a)</div>
+<div class="example">
+<h3>Example: one step back in the blocks world</h3>
+<p>The goal is <span class="m">On(A, B)</span> and <span class="m">On(B, C)</span>. Consider <span class="m">Move(A, Table, B)</span> as the last action.</p>
+<ul><li>It adds <span class="m">On(A, B)</span>, so it is relevant.</li><li>It deletes <span class="m">On(A, Table)</span> and <span class="m">Clear(B)</span>, which are not in the goal, so it is consistent.</li><li>Remove <span class="m">On(A, B)</span> and add the preconditions <span class="m">On(A, Table)</span>, <span class="m">Clear(A)</span> and <span class="m">Clear(B)</span>.</li></ul>
+<p>The new goal is <span class="m">On(B, C)</span>, <span class="m">On(A, Table)</span>, <span class="m">Clear(A)</span>, <span class="m">Clear(B)</span>. This is exactly the state before the last step of the plan on the previous page.</p>
+<p>What about <span class="m">Move(B, Table, C)</span> as the last action? It would need <span class="m">Clear(B)</span> before it, while <span class="m">On(A, B)</span> must already be true. That is impossible, so this choice is a dead end.</p>
+</div>
+<div class="scroll"><table><thead><tr><th></th><th>Forward</th><th>Backward</th></tr></thead><tbody>
+<tr><td>Starts from</td><td>Initial state</td><td>Goal</td></tr>
+<tr><td>Considers</td><td>Applicable actions</td><td>Relevant actions</td></tr>
+<tr><td>Advantage</td><td>Complete states, so good heuristics are easy</td><td>Ignores useless actions</td></tr>
+<tr><td>Weakness</td><td>Many irrelevant actions</td><td>Works with incomplete states, so heuristics are harder</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="graphs">
+<h2>Planning graphs</h2>
+<p>A <strong>planning graph</strong> gives a quick, optimistic picture of what could be true after each step. It is much smaller than the full search tree. It has alternating levels:</p>
+<ul><li><span class="m">S_0</span> holds the facts of the initial state.</li><li><span class="m">A_0</span> holds every action whose preconditions appear in <span class="m">S_0</span>, plus a <strong>no-op</strong> for each fact, meaning "it stays as it is".</li><li><span class="m">S_1</span> holds every fact those actions could produce, and so on.</li></ul>
+<p>Not everything in a level can happen together. A <strong>mutex</strong> (mutual exclusion) link marks pairs that cannot.</p>
+<div class="example">
+<h3>Example: have your cake and eat it too</h3>
+<ul><li>Initial state: <span class="m">Have</span>. The cake has not been eaten.</li><li>Goal: <span class="m">Have</span> and <span class="m">Eaten</span></li><li><span class="m">Eat</span> needs <span class="m">Have</span>. It makes <span class="m">Eaten</span> true and <span class="m">Have</span> false.</li><li><span class="m">Bake</span> needs <span class="m">\neg Have</span>. It makes <span class="m">Have</span> true.</li></ul>
+<p>In this example we also write down the negative facts, because they matter.</p>
+</div>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Diagram"><svg viewBox="0 0 700 330" role="img" aria-label="Planning graph for the cake problem with two action levels" style="min-width:620px;max-width:804.9999999999999px"><path class="edge " d="M102 60L308 60"/><path class="edge " d="M102 280L308 280"/><path class="edge " d="M392 60L598 60"/><path class="edge " d="M392 130L598 130"/><path class="edge " d="M392 210L598 210"/><path class="edge " d="M392 280L598 280"/><path class="arrow" d="M102 66L172 155"/><path class="tip" d="M172 155L169.4 145.4L163.2 150.2z"/><path class="arrow" d="M238 160L308 132"/><path class="tip" d="M308 132L298.0 131.8L300.9 139.0z"/><path class="arrow" d="M238 178L308 204"/><path class="tip" d="M308 204L300.7 197.1L298.0 204.4z"/><path class="arrow" d="M392 66L462 240"/><path class="tip" d="M462 240L462.2 230.0L454.9 232.9z"/><path class="arrow" d="M528 240L598 136"/><path class="tip" d="M598 136L589.6 141.5L596.1 145.8z"/><path class="arrow" d="M528 246L598 214"/><path class="tip" d="M598 214L588.0 214.3L591.2 221.4z"/><path class="arrow" d="M392 126L462 98"/><path class="tip" d="M462 98L452.0 97.8L454.9 105.0z"/><path class="arrow" d="M528 90L598 66"/><path class="tip" d="M598 66L588.0 65.3L590.6 72.7z"/><rect class="node frontier" x="172" y="150" width="66" height="36" rx="3"/><text x="205" y="173" font-size="15" text-anchor="middle" class="">Eat</text><rect class="node frontier" x="462" y="79" width="66" height="32" rx="3"/><text x="495" y="100" font-size="15" text-anchor="middle" class="">Bake</text><rect class="node frontier" x="462" y="229" width="66" height="32" rx="3"/><text x="495" y="250" font-size="15" text-anchor="middle" class="">Eat</text><rect class="node " x="18" y="42" width="84" height="36" rx="3"/><text x="60" y="65" font-size="15" text-anchor="middle" class="">Have</text><rect class="node " x="18" y="262" width="84" height="36" rx="3"/><text x="60" y="285" font-size="15" text-anchor="middle" class="">¬Eaten</text><rect class="node " x="308" y="42" width="84" height="36" rx="3"/><text x="350" y="65" font-size="15" text-anchor="middle" class="">Have</text><rect class="node " x="598" y="42" width="84" height="36" rx="3"/><text x="640" y="65" font-size="15" text-anchor="middle" class="">Have</text><rect class="node " x="308" y="112" width="84" height="36" rx="3"/><text x="350" y="135" font-size="15" text-anchor="middle" class="">¬Have</text><rect class="node " x="598" y="112" width="84" height="36" rx="3"/><text x="640" y="135" font-size="15" text-anchor="middle" class="">¬Have</text><rect class="node " x="308" y="192" width="84" height="36" rx="3"/><text x="350" y="215" font-size="15" text-anchor="middle" class="">Eaten</text><rect class="node " x="598" y="192" width="84" height="36" rx="3"/><text x="640" y="215" font-size="15" text-anchor="middle" class="">Eaten</text><rect class="node " x="308" y="262" width="84" height="36" rx="3"/><text x="350" y="285" font-size="15" text-anchor="middle" class="">¬Eaten</text><rect class="node " x="598" y="262" width="84" height="36" rx="3"/><text x="640" y="285" font-size="15" text-anchor="middle" class="">¬Eaten</text><text x="60" y="24" font-size="15" text-anchor="middle" class="strong">S0</text><text x="205" y="24" font-size="15" text-anchor="middle" class="strong">A0</text><text x="350" y="24" font-size="15" text-anchor="middle" class="strong">S1</text><text x="495" y="24" font-size="15" text-anchor="middle" class="strong">A1</text><text x="640" y="24" font-size="15" text-anchor="middle" class="strong">S2</text></svg></div><figcaption>Tinted boxes are actions. Plain horizontal lines are no-ops. Mutex links are described below, to keep the picture readable.</figcaption></figure>
+<p>Two <em>actions</em> at the same level are mutex if one of these is true:</p>
+<div class="scroll"><table><thead><tr><th>Reason</th><th>Meaning</th><th>In the cake problem, level A0</th></tr></thead><tbody>
+<tr><td>Inconsistent effects</td><td>One adds a fact that the other deletes</td><td><span class="m">Eat</span> makes <span class="m">Have</span> false; the no-op keeps it true</td></tr>
+<tr><td>Interference</td><td>One deletes a precondition of the other</td><td><span class="m">Eat</span> deletes <span class="m">Have</span>, which the no-op for <span class="m">Have</span> needs</td></tr>
+<tr><td>Competing needs</td><td>Their preconditions are mutex</td><td>At level A1, <span class="m">Bake</span> needs <span class="m">\neg Have</span> and <span class="m">Eat</span> needs <span class="m">Have</span></td></tr>
+</tbody></table></div>
+<p>Two <em>facts</em> are mutex if one is the negation of the other, or if every pair of actions that could produce them is mutex.</p>
+<p>At <span class="m">S_1</span>, <span class="m">Have</span> and <span class="m">Eaten</span> both appear, but they are mutex: only <span class="m">Eat</span> gives <span class="m">Eaten</span>, and it destroys <span class="m">Have</span>. At <span class="m">S_2</span> they are no longer mutex, because <span class="m">Bake</span> can produce <span class="m">Have</span> while a no-op keeps <span class="m">Eaten</span>. So the plan is <span class="m">Eat</span>, then <span class="m">Bake</span>.</p>
+<p><strong>Using the graph as a heuristic.</strong> The <strong>level cost</strong> of a fact is the first level where it appears. This gives three estimates of the distance to a goal:</p>
+<div class="example">
+<h3>Example: three estimates for the cake problem</h3>
+<p><span class="m">Have</span> first appears at level 0 and <span class="m">Eaten</span> at level 1.</p>
+<div class="scroll"><table><thead><tr><th>Heuristic</th><th>Rule</th><th>Value</th><th>Admissible?</th></tr></thead><tbody>
+<tr><td>Max-level</td><td>Largest level cost</td><td>1</td><td>Yes</td></tr>
+<tr><td>Level-sum</td><td>Sum of the level costs</td><td><span class="m">0 + 1 = 1</span></td><td>Not always</td></tr>
+<tr><td>Set-level</td><td>First level where all goals appear with no mutex between them</td><td>2</td><td>Yes</td></tr>
+</tbody></table></div>
+<p>The real plan has 2 steps, so set-level is exactly right here.</p>
+</div>
+<p>If a goal never appears before the graph stops changing, the problem has no solution. The <strong>GraphPlan</strong> algorithm goes one step further and extracts a plan directly from the graph.</p>
+<p>AIMA's 4th edition mentions planning graphs only briefly. The 3rd edition has a full section on them in its planning chapter.</p>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li><strong>Leaving out the no-ops.</strong> Without them, facts would disappear between levels.</li><li><strong>Thinking a fact in a level is certainly reachable there.</strong> The graph is optimistic.</li><li><strong>Forgetting preconditions in regression.</strong> Remove what the action adds, then add what it needs.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>The goal is {P, Q}. An action adds P, deletes R and needs S. What is the regressed goal?</summary><p>{Q, S}.</p></details>
+<details><summary>The same goal, but the action also deletes Q. Can we use it as the last action?</summary><p>No. It is not consistent with the goal.</p></details>
+<details><summary>Three goal facts have level costs 1, 2 and 4. What are max-level and level-sum?</summary><p>4 and 7.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

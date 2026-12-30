@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DFS, UCS and iterative deepening</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="uninformed-search">
+<div class="page">
+<main>
+<h1>DFS, UCS and iterative deepening</h1>
+<p class="lead">BFS expands the oldest state. Changing that one rule gives three more methods, each with its own strengths.</p>
+
+<section id="dfs">
+<h2>Depth-first search</h2>
+<p><strong>Depth-first search (DFS)</strong> expands the <em>newest</em> state. The frontier is a <strong>stack</strong>: last in, first out. It goes as deep as it can, then steps back and tries the next branch.</p>
+<p>Its great advantage is memory. It only needs the current path and the untried siblings along it: <span class="m">O(bm)</span> states and not <span class="m">O(b^d)</span>. With <span class="m">b = 10</span> and <span class="m">m = 12</span>, that is around 120 states.</p>
+<p>It has two weaknesses. It may return a poor solution, because it accepts the first goal it meets. And it can go down an endless branch and never come back.</p>
+<figure><div id="uninformed-viz"></div><figcaption>The first and third searches use the same tree as the BFS page, with goal F. Uniform-cost search uses a graph with costs, because that is where it matters.</figcaption></figure>
+<div class="example">
+<h3>Example: DFS on paper</h3>
+<p>The order is A, B, D, H, I, E, J, C, F. DFS explores everything under B before it looks at C. BFS found F after 6 states and DFS needed 9, but on a tree with a goal deep on the left, DFS would win.</p>
+</div>
+</section>
+
+<section id="ucs">
+<h2>Uniform-cost search</h2>
+<p>When actions have different costs, expand the state with the lowest <strong>path cost</strong> <span class="m">g(n)</span>. This is <strong>uniform-cost search (UCS)</strong>, also known as Dijkstra's algorithm. The frontier is a <strong>priority queue</strong> ordered by <span class="m">g</span>.</p>
+<div class="example">
+<h3>Example: S to G</h3>
+<p>There are three routes: through A (1 + 10 = 11), through B (5 + 5 = 10) and through C (15 + 5 = 20).</p>
+<div class="scroll"><table><thead><tr><th>Take out</th><th>Frontier afterwards</th></tr></thead><tbody>
+<tr><td>S (0)</td><td>A 1, B 5, C 15</td></tr>
+<tr><td>A (1)</td><td>B 5, G 11, C 15</td></tr>
+<tr><td>B (5)</td><td>G 10, C 15</td></tr>
+<tr><td>G (10)</td><td>Stop: path S, B, G with cost 10</td></tr>
+</tbody></table></div>
+<p>After expanding A, the goal is already in the frontier with cost 11. UCS does not stop there. B is cheaper, so it goes first, and it leads to a better route.</p>
+</div>
+</section>
+
+<section id="ids">
+<h2>Iterative deepening</h2>
+<p><strong>Depth-limited search</strong> is DFS that refuses to go below a depth <span class="m">\ell</span>. If the limit is too small, it misses the goal. <strong>Iterative deepening search (IDS)</strong> solves this by trying limit 0, then 1, then 2, and so on until the goal is found.</p>
+<p>This gives the small memory of DFS and the guarantee of BFS: the first solution found is as shallow as possible.</p>
+<div class="example">
+<h3>Example: is repeating the work wasteful?</h3>
+<p>Hardly. Most states are at the deepest level, and those are generated only once. For <span class="m">b = 10</span> and <span class="m">d = 5</span>:</p>
+<ul><li>BFS generates <span class="m">10 + 100 + 1000 + 10{,}000 + 100{,}000 = 111{,}110</span> states.</li><li>IDS generates <span class="m">5(10) + 4(100) + 3(1000) + 2(10{,}000) + 100{,}000 = 123{,}450</span> states.</li></ul>
+<p>That is only about 11% more, for a tiny fraction of the memory.</p>
+</div>
+<p>IDS is usually the best uninformed method when the search space is large, the depth of the solution is unknown and all steps cost the same.</p>
+</section>
+
+<section id="comparison">
+<h2>Comparison of strategies</h2>
+<div class="scroll"><table><thead><tr><th>Measure</th><th>BFS</th><th>Uniform-cost</th><th>DFS</th><th>Iterative deepening</th></tr></thead><tbody>
+<tr><td>Frontier</td><td>Queue</td><td>Priority queue on <span class="m">g</span></td><td>Stack</td><td>Stack with a limit</td></tr>
+<tr><td>Complete?</td><td>Yes</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+<tr><td>Optimal?</td><td>If costs are equal</td><td>Yes</td><td>No</td><td>If costs are equal</td></tr>
+<tr><td>Time</td><td><span class="m">O(b^d)</span></td><td><span class="m">O(b^{1+\lfloor C^*/\epsilon \rfloor})</span></td><td><span class="m">O(b^m)</span></td><td><span class="m">O(b^d)</span></td></tr>
+<tr><td>Space</td><td><span class="m">O(b^d)</span></td><td><span class="m">O(b^{1+\lfloor C^*/\epsilon \rfloor})</span></td><td><span class="m">O(bm)</span></td><td><span class="m">O(bd)</span></td></tr>
+</tbody></table></div>
+<p>Here <span class="m">C^*</span> is the cost of the optimal solution and <span class="m">\epsilon</span> is the smallest step cost. BFS, UCS and IDS need a finite <span class="m">b</span>, and UCS also needs every step cost to be at least some <span class="m">\epsilon > 0</span>. The table is for tree search. DFS <em>is</em> complete in a finite state space if it avoids repeated states.</p>
+<div class="example">
+<h3>Example: which one would you choose?</h3>
+<ul><li><strong>Fewest changes on a small bus network:</strong> BFS.</li><li><strong>Shortest road route, no estimate available:</strong> UCS.</li><li><strong>Huge puzzle, unknown depth, equal costs:</strong> IDS.</li><li><strong>Any solution to a maze, very little memory:</strong> DFS with a check for repeated states.</li></ul>
+</div>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li><strong>Stopping UCS too early.</strong> Stop when the goal is taken out, not when it is added.</li><li><strong>Adding DFS children in the wrong order.</strong> If the left child should be explored first, put it on top of the stack.</li><li><strong>Forgetting the restart in IDS.</strong> Each new limit begins again from the root.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>If every step costs the same, which method does UCS behave like?</summary><p>BFS, because the lowest path cost is then the same as the smallest depth.</p></details>
+<details><summary>A tree has b = 2 and maximum depth 10. About how many states does DFS store?</summary><p>On the order of b times m, about 20.</p></details>
+<details><summary>In which order does IDS visit the tree A with children B, C, where B has child D, for limits 0, 1 and 2?</summary><p>A; then A, B, C; then A, B, D, C.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/steps.js"></script>
+<script src="../assets/tree-search.js"></script>
+</body>
+</html>

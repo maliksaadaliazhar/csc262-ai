@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI in text and computer vision</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="text-and-vision">
+<div class="page">
+<main>
+<h1>AI in text and computer vision</h1>
+<p class="lead">Two of the most common uses of AI are working with written text and with images. This page looks at what they are used for, not at the technical details.</p>
+
+<section id="text">
+<h2>Use cases in text</h2>
+<div class="scroll"><table><thead><tr><th>Use</th><th>Input</th><th>Output</th></tr></thead><tbody>
+<tr><td>Spam filter</td><td>An email</td><td>Spam or not spam</td></tr>
+<tr><td>Translation</td><td>A sentence in Urdu</td><td>The sentence in English</td></tr>
+<tr><td>Sentiment analysis</td><td>A product review</td><td>Positive, negative or neutral</td></tr>
+<tr><td>Summarising</td><td>A long report</td><td>A short version</td></tr>
+<tr><td>Chat assistant</td><td>A question</td><td>An answer</td></tr>
+<tr><td>Search</td><td>A few words</td><td>The most relevant pages</td></tr>
+</tbody></table></div>
+<div class="example">
+<h3>Example: sentiment of a review</h3>
+<p>A simple approach is to count words: +1 for each positive word and −1 for each negative word.</p>
+<ul><li>"Great screen and excellent battery": <span class="m">+1 + 1 = 2</span>, positive.</li><li>"Slow and terrible camera": <span class="m">-1 - 1 = -2</span>, negative.</li><li>"Not good": the word "good" gives +1, but the meaning is negative.</li></ul>
+<p>The third case shows why counting words is not enough. Modern systems look at the words together.</p>
+</div>
+<p><strong>Take care with:</strong> answers that sound right but are false, private information in the text, and weaker results in languages with little training data.</p>
+</section>
+
+<section id="vision">
+<h2>Use cases in vision</h2>
+<p><strong>Computer vision</strong> gets information from images and video. The tasks go from simple to detailed:</p>
+<div class="scroll"><table><thead><tr><th>Task</th><th>Question</th><th>Example</th></tr></thead><tbody>
+<tr><td>Classification</td><td>What is in the picture?</td><td>"This is a cat"</td></tr>
+<tr><td>Detection</td><td>What is where?</td><td>Boxes around each car and person</td></tr>
+<tr><td>Segmentation</td><td>Which pixels belong to what?</td><td>The exact outline of a tumour</td></tr>
+<tr><td>Recognition</td><td>Who or which one is it?</td><td>Unlocking a phone by face</td></tr>
+</tbody></table></div>
+<p>Other uses are reading number plates, checking products on a factory line, watching crops from the air, and turning scanned pages into text.</p>
+<div class="example">
+<h3>Example: is 95% accuracy good?</h3>
+<p>A system checks 1,000 scans, and 50 of them show a disease. A useless system that always answers "healthy" is right 950 times, so its accuracy is 95%. But it misses every ill patient.</p>
+<p>So we also ask two other questions. Suppose a better system flags 60 scans and 45 of them are really ill:</p>
+<ul><li><strong>Recall:</strong> how many ill patients were found? <span class="m">45 / 50 = 90\%</span></li><li><strong>Precision:</strong> how many flagged patients were really ill? <span class="m">45 / 60 = 75\%</span></li></ul>
+</div>
+<p><strong>Take care with:</strong> poor light or unusual angles, groups of people missing from the training data, and cameras used to watch people without their consent.</p>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li>Text and vision systems turn messy data into something a computer can act on.</li><li><strong>Mixing up classification and detection.</strong> Detection also says where.</li><li><strong>Trusting accuracy alone</strong> when one class is rare.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>A car must know where each pedestrian is. Is this classification or detection?</summary><p>Detection, because it needs positions.</p></details>
+<details><summary>A system flags 20 emails as spam and 15 really are. What is its precision?</summary><p>15 / 20 = 75%.</p></details>
+<details><summary>Why might a word-counting system misread "not bad at all"?</summary><p>It counts "bad" as negative, although the phrase is positive.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

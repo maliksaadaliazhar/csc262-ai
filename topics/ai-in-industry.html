@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI in drug discovery, speech, robotics and transport</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="ai-in-industry">
+<div class="page">
+<main>
+<h1>AI in drug discovery, speech, robotics and transport</h1>
+<p class="lead">The same ideas from this course, such as search, planning, probability and learning, appear in very different industries.</p>
+
+<section id="drug">
+<h2>Drug discovery</h2>
+<p>Bringing a new medicine to patients often takes more than ten years, and most candidates fail. AI helps to choose better candidates earlier.</p>
+<ol class="flow"><li>Find the target protein</li><li>Predict its shape</li><li>Screen many molecules</li><li>Test the best in the lab</li><li>Clinical trials</li></ol>
+<ul><li><strong>Protein structure.</strong> A protein's shape decides what it does. AlphaFold 2 predicts the shape from the sequence of amino acids. Its developers, Demis Hassabis and John Jumper, shared the 2024 Nobel Prize in Chemistry with David Baker, who was honoured for protein design.</li><li><strong>Screening.</strong> A model predicts which molecules are likely to work, so that only these are tested.</li><li><strong>New molecules.</strong> Generative models suggest molecules that did not exist before.</li></ul>
+<div class="example">
+<h3>Example: how screening saves work</h3>
+<p>A library has 100,000 molecules and 100 of them work, which is 1 in 1,000. A model picks the 1,000 most promising, and 50 of these work. The laboratory now tests 1% of the library and finds half of the useful molecules. The hit rate rises from 0.1% to 5%.</p>
+</div>
+<p>The limit: a prediction is not a proof. Every medicine must still pass laboratory tests and trials with patients.</p>
+</section>
+
+<section id="speech">
+<h2>Speech recognition and generation</h2>
+<p><strong>Speech recognition</strong> turns sound into text. <strong>Speech generation</strong>, or text-to-speech, does the opposite. A voice assistant uses both:</p>
+<ol class="flow"><li>Sound</li><li>Text</li><li>Work out the request</li><li>Reply in text</li><li>Spoken reply</li></ol>
+<p>It is used for voice typing, live subtitles, call centres, reading aloud for blind users, and controlling a device with your hands full.</p>
+<div class="example">
+<h3>Example: measuring mistakes</h3>
+<p>The <strong>word error rate</strong> counts wrong, missing and extra words, and divides by the number of words actually spoken.</p>
+<ul><li>Spoken: "turn on the kitchen light" (5 words)</li><li>Recognised: "turn on a kitchen light"</li></ul>
+<p>One word is wrong, so the error rate is <span class="m">1/5 = 20\%</span>.</p>
+</div>
+<p>The limits are noise, accents, several people talking at once, and languages with few recordings. Generated voices can also be used to imitate a real person in order to deceive.</p>
+</section>
+
+<section id="robotics">
+<h2>Robotics</h2>
+<p>A robot is an agent with a body. It repeats a loop:</p>
+<ol class="flow"><li>Sense</li><li>Work out where I am</li><li>Plan</li><li>Act</li></ol>
+<div class="scroll"><table><thead><tr><th>Where</th><th>What the robot does</th><th>Ideas from this course</th></tr></thead><tbody>
+<tr><td>Warehouse</td><td>Carries shelves to workers</td><td>A* path finding, planning</td></tr>
+<tr><td>Factory</td><td>Welds, paints, assembles</td><td>Planning, vision</td></tr>
+<tr><td>Hospital</td><td>Assists a surgeon with precise movements</td><td>Vision, control</td></tr>
+<tr><td>Home</td><td>Vacuums floors</td><td>Reflex rules, mapping</td></tr>
+<tr><td>Space</td><td>Drives on Mars with little human help</td><td>Planning under uncertainty</td></tr>
+</tbody></table></div>
+<div class="example">
+<h3>Example: a warehouse robot</h3>
+<p>The floor is a grid. The robot finds a path to a shelf with A*, using the Manhattan distance as its heuristic. From square (2, 3) to (7, 5), the heuristic is <span class="m">|7-2| + |5-3| = 7</span> moves. If another robot blocks the way, it plans again.</p>
+</div>
+<p>The real world is messy. Tasks that are easy for a child, such as picking up a soft toy from a full box, are still hard for robots.</p>
+</section>
+
+<section id="transport">
+<h2>Transportation</h2>
+<div class="scroll"><table><thead><tr><th>Use</th><th>How AI helps</th></tr></thead><tbody>
+<tr><td>Navigation apps</td><td>Find the fastest route using live traffic</td></tr>
+<tr><td>Driver assistance</td><td>Brakes for obstacles, keeps the car in its lane</td></tr>
+<tr><td>Self-driving taxis</td><td>Operate without a driver in selected cities</td></tr>
+<tr><td>Traffic lights</td><td>Change their timing according to the queues</td></tr>
+<tr><td>Delivery</td><td>Plan which van visits which address, and in what order</td></tr>
+<tr><td>Maintenance</td><td>Predict which part of a train or plane will fail soon</td></tr>
+</tbody></table></div>
+<p>Driving automation is described in <strong>six levels, 0 to 5</strong>. At level 0 the person does everything. At level 2 the car can steer and brake, but the driver must watch all the time. At level 4 the car drives itself within a limited area or in certain conditions. At level 5 it could drive anywhere, which nobody has achieved.</p>
+<div class="example">
+<h3>Example: fastest is not always shortest</h3>
+<p>Route A is 10 km at 20 km/h, which takes 30 minutes. Route B is 15 km at 60 km/h, which takes 15 minutes. The app uses time as the path cost, so it chooses B. When a traffic jam slows B to 25 km/h, it takes 36 minutes, and the app switches to A.</p>
+</div>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li>In every field, AI narrows down options, spots patterns or controls machines. People still check the results where mistakes are costly.</li><li><strong>Saying AI designs medicines on its own.</strong> It suggests candidates, and trials decide.</li><li><strong>Mixing up level 2 and level 4 driving.</strong> At level 2 the human is responsible all the time.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>Someone says 10 words, and the system gets 1 wrong and leaves out 1. What is the word error rate?</summary><p>2 / 10 = 20%.</p></details>
+<details><summary>Which part of the course does a delivery-route planner use?</summary><p>Search and optimisation, for example local search or genetic algorithms.</p></details>
+<details><summary>A car drives itself, but only inside one city district. Which level is this closest to?</summary><p>Level 4.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classical planning</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="classical-planning">
+<div class="page">
+<main>
+<h1>Classical planning</h1>
+<p class="lead">Planning finds a sequence of actions that reaches a goal. Unlike plain search, it describes states and actions with logic, so the planner can see why an action is useful.</p>
+
+<section id="problem">
+<h2>The planning problem</h2>
+<p>In ordinary search, a state is a black box: you can compare it with the goal, but you cannot look inside. In planning, a state is a list of facts. That shows which parts of the goal are already true and which actions could supply the rest.</p>
+<p><strong>Classical planning</strong> assumes a simple world:</p>
+<ul><li>everything is fully observable</li><li>actions always have the expected effect</li><li>nothing changes except through the agent's actions</li><li>there is a single agent, and actions are done one at a time.</li></ul>
+<p>A planning problem has three parts: an <strong>initial state</strong>, a set of <strong>actions</strong> and a <strong>goal</strong>.</p>
+</section>
+
+<section id="strips">
+<h2>STRIPS and PDDL</h2>
+<p><strong>STRIPS</strong> is the classic way to describe actions. <strong>PDDL</strong> (Planning Domain Definition Language) is its modern standard form.</p>
+<ul><li>A <strong>state</strong> is a set of facts that are true. Anything not listed is false. This is the <strong>closed-world assumption</strong>.</li><li>A <strong>goal</strong> is a set of facts that must be true. Other facts do not matter.</li><li>An <strong>action</strong> has <strong>preconditions</strong>, which must be true before it, and <strong>effects</strong>: an <strong>add list</strong> of facts that become true and a <strong>delete list</strong> of facts that become false.</li></ul>
+<div class="dm">Result(s, a) = (s - Delete(a)) \cup Add(a)</div>
+<p>An <strong>action schema</strong> uses variables, so it describes many actions at once.</p>
+<div class="example">
+<h3>Example: flying a plane</h3>
+<pre>Action: Fly(p, from, to)
+  Precondition: Plane(p), At(p, from), Airport(from), Airport(to)
+  Effect:       not At(p, from), At(p, to)</pre>
+<p>With 10 planes and 5 airports, this single schema covers <span class="m">10 \times 5 \times 4 = 200</span> different flights.</p>
+</div>
+<p>Everything that an action does not mention stays the same. You do not need to write that flying one plane leaves the others where they are. Having to state everything that does <em>not</em> change is known as the <strong>frame problem</strong>, and STRIPS avoids it.</p>
+</section>
+
+<section id="example">
+<h2>Worked example: blocks world</h2>
+<p>Blocks stand on a table or on each other. The hand moves one block at a time, and only a block with nothing on top of it.</p>
+<ul><li><span class="m">On(b, x)</span>: block <span class="m">b</span> is on <span class="m">x</span>, which is another block or the table</li><li><span class="m">Clear(x)</span>: nothing is on block <span class="m">x</span></li></ul>
+<pre>Action: Move(b, x, y)
+  Precondition: On(b, x), Clear(b), Clear(y)
+  Effect:       On(b, y), Clear(x), not On(b, x), not Clear(y)</pre>
+<p>The table always has room. So when <span class="m">y</span> is the table, the precondition <span class="m">Clear(y)</span> and the effect not <span class="m">Clear(y)</span> are left out.</p>
+<div class="example">
+<h3>Example: build a tower</h3>
+<p><strong>Initial state:</strong> <span class="m">On(A, Table)</span>, <span class="m">On(B, Table)</span>, <span class="m">On(C, A)</span>, <span class="m">Clear(B)</span>, <span class="m">Clear(C)</span></p>
+<p><strong>Goal:</strong> <span class="m">On(A, B)</span>, <span class="m">On(B, C)</span></p>
+<p><strong>Plan:</strong> <span class="m">Move(C, A, Table)</span>, <span class="m">Move(B, Table, C)</span>, <span class="m">Move(A, Table, B)</span></p>
+</div>
+<figure><div id="blocks-viz"></div><figcaption>The plan, step by step. Check each precondition against the state before the action.</figcaption></figure>
+<p>This problem is known as the <strong>Sussman anomaly</strong>. If you work on <span class="m">On(A, B)</span> first and finish it, you must undo it to achieve <span class="m">On(B, C)</span>. If you work on <span class="m">On(B, C)</span> first, C is still sitting on A, so you must undo that too. The two goals cannot be solved one after the other: their steps must be mixed.</p>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li><strong>Forgetting the delete list.</strong> After <span class="m">Move(C, A, Table)</span>, the fact <span class="m">On(C, A)</span> must go.</li><li><strong>Forgetting new clear blocks.</strong> When C leaves A, <span class="m">Clear(A)</span> becomes true.</li><li><strong>Listing false facts in the state.</strong> Under the closed-world assumption, leave them out.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>State: On(A, B), On(B, Table), Clear(A). Can Move(B, Table, A) be done?</summary><p>No. It needs Clear(B), but A is on B.</p></details>
+<details><summary>In that state, what are the facts after Move(A, B, Table)?</summary><p>On(A, Table), On(B, Table), Clear(A), Clear(B).</p></details>
+<details><summary>Why is a goal not a complete state?</summary><p>It lists only the facts we care about. Any state that contains them is a goal state.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/steps.js"></script>
+<script src="../assets/blocks.js"></script>
+</body>
+</html>

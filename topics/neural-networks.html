@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural networks and backpropagation</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>.plots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.plots p{font:14px/1.45 var(--sans);margin:0}.now{margin-top:14px}</style>
+</head>
+<body data-root="../" data-topic="neural-networks">
+<div class="page">
+<main>
+<h1>Neural networks and backpropagation</h1>
+<p class="lead">A neural network makes a prediction, measures how wrong it was, and adjusts its weights to be less wrong next time. This page does one complete round with real numbers.</p>
+
+<section id="neuron">
+<h2>The artificial neuron</h2>
+<p>A neuron does two things. First it multiplies each input by a <strong>weight</strong>, adds the results, and adds a <strong>bias</strong>. This gives the <strong>net input</strong>:</p>
+<div class="dm">net = w_1x_1 + w_2x_2 + \dots + b</div>
+<p>Then it passes the net input through an <strong>activation function</strong> to get its output. We will use the sigmoid, which squeezes any number into the range 0 to 1:</p>
+<div class="dm">out = \sigma(net) = \frac{1}{1 + e^{-net}}</div>
+<p>A large weight means the input matters a lot. The bias shifts the result up or down whatever the inputs are.</p>
+<figure><div class="plots"><div><svg id="p-sig" viewBox="0 40 220 110" role="img" aria-label="Sigmoid curve"></svg><p><strong>Sigmoid:</strong> output from 0 to 1</p></div><div><svg id="p-tanh" viewBox="0 40 220 110" role="img" aria-label="Tanh curve"></svg><p><strong>Tanh:</strong> output from −1 to 1</p></div><div><svg id="p-relu" viewBox="0 40 220 110" role="img" aria-label="ReLU curve"></svg><p><strong>ReLU:</strong> 0 for negatives, otherwise unchanged</p></div></div><figcaption>Three common activation functions. The vertical scales differ. Without a curve or bend like these, stacking layers would add nothing: the whole network would act like a single linear layer.</figcaption></figure>
+</section>
+
+<section id="layers">
+<h2>Layers and deep learning</h2>
+<p>Neurons are arranged in layers. The <strong>input layer</strong> holds the data, one or more <strong>hidden layers</strong> transform it, and the <strong>output layer</strong> gives the answer. In a feedforward network, information only moves from input to output.</p>
+<p><strong>Deep learning</strong> means using networks with many layers. Each layer builds on the one before. In a network that recognises faces, for example, early layers may respond to edges, middle layers to shapes such as eyes, and later layers to whole faces.</p>
+</section>
+
+<section id="forward">
+<h2>Forward pass</h2>
+<p>Our network has two inputs, two hidden neurons and two outputs. For the inputs 0.05 and 0.10, we want the outputs 0.01 and 0.99. The starting weights are arbitrary. The bias is 0.35 for both hidden neurons and 0.60 for both output neurons.</p>
+<figure><div class="viz">
+<div class="controls"><button type="button" id="reset-net">Restart</button><span class="gap"></span><button type="button" id="back">Back</button><button type="button" id="forward-step">Next step</button></div>
+<div class="scroll" tabindex="0" role="group" aria-label="Diagram"><svg id="net" viewBox="0 0 640 310" role="img" aria-label="Network with two inputs, two hidden neurons and two outputs"></svg></div>
+<p class="status" aria-live="polite"><strong id="stage"></strong><br><span id="what"></span></p>
+<div class="controls"><button type="button" data-train="1">Train 1 pass</button><button type="button" data-train="100">Train 100</button><button type="button" data-train="1000">Train 1,000</button></div>
+<div class="now"><table><thead><tr><th>Passes done</th><th>Output o1</th><th>Output o2</th><th>Total error</th></tr></thead><tbody><tr><td id="passes"></td><td id="now-o1"></td><td id="now-o2"></td><td id="now-e"></td></tr></tbody></table></div>
+</div><figcaption>Step through one training pass here while you read the calculations below. The starting values come from Matt Mazur's "A Step by Step Backpropagation Example".</figcaption></figure>
+<div class="example">
+<h3>Hidden layer</h3>
+<p>For h1, multiply each input by its weight and add the bias:</p>
+<div class="dm">net_{h1} = 0.15(0.05) + 0.20(0.10) + 0.35 = 0.3775</div>
+<div class="dm">out_{h1} = \sigma(0.3775) = 0.593270</div>
+<p>In the same way for h2, using w3 = 0.25 and w4 = 0.30:</p>
+<div class="dm">net_{h2} = 0.3925, \quad out_{h2} = 0.596884</div>
+</div>
+<div class="example">
+<h3>Output layer</h3>
+<p>The hidden outputs are now the inputs:</p>
+<div class="dm">net_{o1} = 0.40(0.593270) + 0.45(0.596884) + 0.60 = 1.105906</div>
+<div class="dm">out_{o1} = \sigma(1.105906) = 0.751365</div>
+<p>And for o2, using w7 = 0.50 and w8 = 0.55:</p>
+<div class="dm">net_{o2} = 1.224921, \quad out_{o2} = 0.772928</div>
+</div>
+</section>
+
+<section id="error">
+<h2>Measuring the error</h2>
+<p>We wanted 0.01 and 0.99 but got 0.751 and 0.773. The squared error turns this into one number. The ½ is only there to cancel the 2 when we differentiate.</p>
+<div class="dm">E_{total} = \sum \tfrac{1}{2}(target - out)^2</div>
+<div class="example">
+<div class="dm">E_{o1} = \tfrac{1}{2}(0.01 - 0.751365)^2 = 0.274811</div>
+<div class="dm">E_{o2} = \tfrac{1}{2}(0.99 - 0.772928)^2 = 0.023560</div>
+<div class="dm">E_{total} = 0.274811 + 0.023560 = 0.298371</div>
+</div>
+</section>
+
+<section id="output-weights">
+<h2>Backward pass: output weights</h2>
+<p>Now we ask, for each weight: if it changed a little, how much would the total error change? That is the <strong>gradient</strong> of the error for that weight. Take w5, which connects h1 to o1. It affects the error through a chain: w5 changes the net input of o1, which changes the output of o1, which changes the error. The <strong>chain rule</strong> multiplies these three effects:</p>
+<div class="dm">\frac{\partial E}{\partial w_5} = \frac{\partial E}{\partial out_{o1}} \times \frac{\partial out_{o1}}{\partial net_{o1}} \times \frac{\partial net_{o1}}{\partial w_5}</div>
+<div class="example">
+<h3>Example: the gradient for w5</h3>
+<p><strong>1. Error with respect to output:</strong></p>
+<div class="dm">out_{o1} - target_{o1} = 0.751365 - 0.01 = 0.741365</div>
+<p><strong>2. Output with respect to net input</strong> (the slope of the sigmoid):</p>
+<div class="dm">out_{o1}(1 - out_{o1}) = 0.751365(0.248635) = 0.186816</div>
+<p><strong>3. Net input with respect to w5</strong> (the value that w5 multiplies):</p>
+<div class="dm">out_{h1} = 0.593270</div>
+<p>Multiply them:</p>
+<div class="dm">\frac{\partial E}{\partial w_5} = 0.741365 \times 0.186816 \times 0.593270 = 0.082167</div>
+</div>
+<p>The first two parts are the same for every weight that enters o1, so we store their product. It is called the <strong>delta</strong> of the neuron:</p>
+<div class="dm">\delta_{o1} = 0.741365 \times 0.186816 = 0.138499, \quad \delta_{o2} = -0.038098</div>
+<p>The gradient for any weight is then the delta of the neuron it enters times the value it carries.</p>
+</section>
+
+<section id="hidden-weights">
+<h2>Backward pass: hidden weights</h2>
+<p>A hidden neuron has no target of its own. Its output feeds both o1 and o2, so it shares the blame for both errors. We pass each output delta back through the connecting weight and add them up.</p>
+<div class="example">
+<h3>Example: the gradient for w1</h3>
+<p><strong>1. Blame from both outputs</strong>, using the original w5 and w7:</p>
+<div class="dm">\delta_{o1}w_5 + \delta_{o2}w_7 = 0.138499(0.40) + (-0.038098)(0.50) = 0.036350</div>
+<p><strong>2. Slope of the sigmoid at h1:</strong></p>
+<div class="dm">out_{h1}(1 - out_{h1}) = 0.593270(0.406730) = 0.241301</div>
+<p><strong>3. Delta of h1:</strong></p>
+<div class="dm">\delta_{h1} = 0.036350 \times 0.241301 = 0.008771</div>
+<p><strong>4. Multiply by the input that w1 carries:</strong></p>
+<div class="dm">\frac{\partial E}{\partial w_1} = 0.008771 \times 0.05 = 0.000439</div>
+</div>
+</section>
+
+<section id="training">
+<h2>Updating and repeating</h2>
+<p>To reduce the error, move each weight a small step against its gradient. The <strong>learning rate</strong> <span class="m">\eta</span> sets the size of the step. Here <span class="m">\eta = 0.5</span>.</p>
+<div class="dm">w_{new} = w - \eta \frac{\partial E}{\partial w}</div>
+<div class="example">
+<h3>Example: updating w5</h3>
+<div class="dm">w_5 = 0.40 - 0.5(0.082167) = 0.358916</div>
+<p>All eight weights after one update:</p>
+<div class="scroll"><table id="weights"><thead><tr><th>Weight</th><th>Old</th><th>Gradient</th><th>New</th></tr></thead><tbody>
+<tr><td>w1</td><td>0.15</td><td>0.000439</td><td>0.149781</td></tr>
+<tr><td>w2</td><td>0.20</td><td>0.000877</td><td>0.199561</td></tr>
+<tr><td>w3</td><td>0.25</td><td>0.000498</td><td>0.249751</td></tr>
+<tr><td>w4</td><td>0.30</td><td>0.000995</td><td>0.299502</td></tr>
+<tr><td>w5</td><td>0.40</td><td>0.082167</td><td>0.358916</td></tr>
+<tr><td>w6</td><td>0.45</td><td>0.082668</td><td>0.408666</td></tr>
+<tr><td>w7</td><td>0.50</td><td>−0.022603</td><td>0.511301</td></tr>
+<tr><td>w8</td><td>0.55</td><td>−0.022740</td><td>0.561370</td></tr>
+</tbody></table></div>
+<p>w5 and w6 went down because o1 was too high. w7 and w8 went up because o2 was too low. The biases could be updated the same way, but we keep them fixed to make the example shorter.</p>
+</div>
+<p>One update helps only a little. Repeating the forward and backward passes many times brings the outputs close to 0.01 and 0.99:</p>
+<div class="scroll"><table id="passes-table"><thead><tr><th>Passes</th><th>Output o1</th><th>Output o2</th><th>Total error</th></tr></thead><tbody>
+<tr><td>0</td><td>0.7514</td><td>0.7729</td><td>0.298371</td></tr>
+<tr><td>1</td><td>0.7421</td><td>0.7753</td><td>0.291028</td></tr>
+<tr><td>100</td><td>0.1758</td><td>0.8777</td><td>0.020047</td></tr>
+<tr><td>1,000</td><td>0.0441</td><td>0.9573</td><td>0.001114</td></tr>
+<tr><td>10,000</td><td>0.0159</td><td>0.9841</td><td>0.000035</td></tr>
+</tbody></table></div>
+<p>A real network trains on many examples, not one, so that it learns a general pattern and does not just memorise a single answer.</p>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ol><li><strong>Forward:</strong> compute net inputs and outputs, layer by layer.</li><li><strong>Error:</strong> compare the outputs with the targets.</li><li><strong>Backward:</strong> compute output deltas, then hidden deltas.</li><li><strong>Update:</strong> change every weight, then repeat.</li></ol>
+<ul><li><strong>Using new weights too soon.</strong> Hidden deltas use the <em>old</em> w5 to w8. Update everything at the end.</li><li><strong>Forgetting the second output.</strong> A hidden neuron collects blame from every neuron it feeds.</li><li><strong>Losing the sign.</strong> With <em>out − target</em>, you subtract the gradient. A negative gradient makes the weight go up.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>A neuron has inputs 1 and 2, weights 0.5 and −0.25, and bias 0. What is its sigmoid output?</summary><p>The net input is 0.5 − 0.5 + 0 = 0, and the sigmoid of 0 is 0.5.</p></details>
+<details><summary>A weight is 0.8, its gradient is −0.2 and the learning rate is 0.5. What is the new weight?</summary><p>0.8 − 0.5 × (−0.2) = 0.9. The weight goes up.</p></details>
+<details><summary>Why is the gradient for w2 exactly twice the gradient for w1?</summary><p>Both weights enter h1, so they share the same delta. w2 carries the input 0.10 and w1 carries 0.05, which is half as much.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/neural-networks.js"></script>
+</body>
+</html>

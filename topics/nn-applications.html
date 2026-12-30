@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Applications of neural networks</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="nn-applications">
+<div class="page">
+<main>
+<h1>Applications of neural networks</h1>
+<p class="lead">The basic network from the previous page can be arranged in different ways. Each arrangement suits a different kind of data.</p>
+
+<section id="uses">
+<h2>Main application areas</h2>
+<div class="scroll"><table><thead><tr><th>Type of network</th><th>Main idea</th><th>Used for</th></tr></thead><tbody>
+<tr><td>Feedforward</td><td>Information flows straight from input to output</td><td>Tables of numbers: credit risk, prices</td></tr>
+<tr><td>Convolutional (CNN)</td><td>Small filters slide across an image</td><td>Photos, medical scans, video</td></tr>
+<tr><td>Recurrent (RNN)</td><td>Keeps a memory of earlier inputs</td><td>Speech, sensor readings over time</td></tr>
+<tr><td>Transformer</td><td>Each item weighs up all the others (<strong>attention</strong>)</td><td>Translation, chat assistants, and now images too</td></tr>
+<tr><td>Generative</td><td>Produces new data like its training data</td><td>Images, voices, new molecules</td></tr>
+</tbody></table></div>
+<div class="example">
+<h3>Example: how a CNN filter finds an edge</h3>
+<p>A filter is a small grid of weights. This one looks for places that are dark on the left and bright on the right. Multiply each pixel by the weight in the same position and add everything up.</p>
+<div class="scroll"><table><thead><tr><th>Filter</th><th>Patch with an edge</th><th>Flat patch</th></tr></thead><tbody>
+<tr><td>−1  0  1</td><td>0  0  9</td><td>9  9  9</td></tr>
+<tr><td>−1  0  1</td><td>0  0  9</td><td>9  9  9</td></tr>
+<tr><td>−1  0  1</td><td>0  0  9</td><td>9  9  9</td></tr>
+<tr><td><strong>Result</strong></td><td><span class="m">3 \times 9 = 27</span></td><td><span class="m">3 \times (-9 + 9) = 0</span></td></tr>
+</tbody></table></div>
+<p>The result is large at an edge and zero where nothing changes. In a real network, nobody writes the filter by hand. It is learned by backpropagation.</p>
+</div>
+<div class="example">
+<h3>Example: why not use an ordinary network for images?</h3>
+<p>A small grey image of 200 × 200 has 40,000 pixels. Connecting each pixel to just 100 hidden neurons needs 4 million weights. A CNN filter of 5 × 5 has 25 weights plus a bias, and the same filter is used everywhere in the image. So it is far smaller, and it recognises an object wherever it appears.</p>
+</div>
+<p><strong>Where you meet neural networks every day:</strong> unlocking a phone by face, voice typing, translation, recommendations, fraud alerts from a bank, and photo search.</p>
+</section>
+
+<section id="limits">
+<h2>Strengths and limits</h2>
+<div class="scroll"><table><thead><tr><th>Strengths</th><th>Limits</th></tr></thead><tbody>
+<tr><td>Find useful features by themselves</td><td>Usually need a lot of data</td></tr>
+<tr><td>Handle messy data: images, sound, text</td><td>Expensive to train</td></tr>
+<tr><td>Improve with more data and computing power</td><td>Hard to explain why they gave an answer</td></tr>
+<tr><td>One method works in many fields</td><td>Can fail on inputs unlike the training data</td></tr>
+</tbody></table></div>
+<div class="example">
+<h3>Example: the right tool for the job</h3>
+<p>A shop has 200 rows of sales data and wants to predict next month's sales. A simple straight-line model is a better first choice than a deep network. It needs little data, runs instantly, and the owner can understand it.</p>
+</div>
+<div class="example">
+<h3>Example: learning the wrong thing</h3>
+<p>Imagine a network that separates wolves from dogs. In the training photos, all the wolves stood in snow. The network scores very well, but it has learned to detect snow. Show it a dog in the snow and it says "wolf". Good test results are only meaningful if the test data is varied.</p>
+</div>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li>Match the network to the data: CNNs for images, transformers for text, simple models for small tables.</li><li><strong>Using deep learning for everything.</strong> Try something simple first.</li><li><strong>Believing high accuracy means understanding.</strong> Check <em>what</em> the network has learned.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>Which type of network would you choose to find tumours in X-ray images?</summary><p>A convolutional network, because the data is images.</p></details>
+<details><summary>Apply the edge filter above to a patch whose three rows are all 5 5 8. What is the result?</summary><p>Each row gives −5 + 0 + 8 = 3, so the total is 9.</p></details>
+<details><summary>Name one reason a hospital may hesitate to use a neural network.</summary><p>It is hard to explain its decisions. It may also fail for patients unlike those in its training data.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

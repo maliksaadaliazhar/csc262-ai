@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genetic algorithms</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="genetic-algorithms">
+<div class="page">
+<main>
+<h1>Genetic algorithms</h1>
+<p class="lead">A genetic algorithm keeps a whole population of solutions. Good ones combine to form new ones, a little like evolution in nature.</p>
+
+<section id="encoding">
+<h2>Encoding and fitness</h2>
+<p>Genetic algorithms are a kind of local search that works with many states at once and <em>combines</em> them. Three terms come first:</p>
+<ul><li>A <strong>chromosome</strong> is one candidate solution, written as a string of symbols called <strong>genes</strong>.</li><li>The <strong>population</strong> is the current set of chromosomes.</li><li>The <strong>fitness function</strong> scores each chromosome. Higher is better.</li></ul>
+<div class="example">
+<h3>Example: maximise x² for x from 0 to 31</h3>
+<p>Write <span class="m">x</span> as a 5-bit binary number, so 13 becomes <code>01101</code>. The fitness is <span class="m">f(x) = x^2</span>. We start with four random strings:</p>
+<div class="scroll"><table><thead><tr><th>String</th><th><span class="m">x</span></th><th>Fitness <span class="m">x^2</span></th><th>Share of total</th></tr></thead><tbody>
+<tr><td><code>01101</code></td><td>13</td><td>169</td><td>14.4%</td></tr>
+<tr><td><code>11000</code></td><td>24</td><td>576</td><td>49.2%</td></tr>
+<tr><td><code>01000</code></td><td>8</td><td>64</td><td>5.5%</td></tr>
+<tr><td><code>10011</code></td><td>19</td><td>361</td><td>30.9%</td></tr>
+</tbody></table></div>
+<p>The total is 1170 and the average is 292.5. We know the answer is 31, so we can see how well the method does.</p>
+</div>
+<p>Other problems need other encodings. For 8 queens, use a list of 8 row numbers. For a delivery route, use an ordering of the cities.</p>
+<p>One <strong>generation</strong> goes through these steps, and then the cycle repeats:</p>
+<ol class="flow"><li>Score the population</li><li>Select parents</li><li>Crossover</li><li>Mutation</li><li>New population</li></ol>
+</section>
+
+<section id="selection">
+<h2>Selection methods</h2>
+<p>Selection decides who becomes a parent. Fitter strings should be chosen more often, but weaker ones need some chance too, because they may carry useful genes.</p>
+<p><strong>Roulette-wheel selection</strong> gives each string a slice of a wheel in proportion to its fitness:</p>
+<div class="dm">P(i) = \frac{f_i}{\sum_j f_j}</div>
+<p><strong>Tournament selection</strong> picks a few strings at random and keeps the fittest of them. It is simple, and it still works when all the fitness values are close together or negative.</p>
+<div class="example">
+<h3>Example: spinning the wheel</h3>
+<p>The slices end at 0.144, 0.637, 0.691 and 1. Suppose the four random numbers are 0.10, 0.45, 0.60 and 0.85.</p>
+<div class="scroll"><table><thead><tr><th>Random number</th><th>Falls in the slice of</th><th>Parent</th></tr></thead><tbody>
+<tr><td>0.10</td><td>first (0 to 0.144)</td><td><code>01101</code></td></tr>
+<tr><td>0.45</td><td>second (0.144 to 0.637)</td><td><code>11000</code></td></tr>
+<tr><td>0.60</td><td>second</td><td><code>11000</code></td></tr>
+<tr><td>0.85</td><td>fourth (0.691 to 1)</td><td><code>10011</code></td></tr>
+</tbody></table></div>
+<p>The best string was chosen twice and the weakest, <code>01000</code>, not at all.</p>
+</div>
+<div class="example">
+<h3>Example: a tournament of size 2</h3>
+<p>Pick two strings at random, say <code>01000</code> (64) and <code>10011</code> (361). The winner is <code>10011</code>. Repeat for each parent you need.</p>
+</div>
+</section>
+
+<section id="operators">
+<h2>Crossover and mutation</h2>
+<p><strong>Crossover</strong> cuts two parents at a random point and swaps the ends. <strong>Mutation</strong> flips each gene with a small probability, for example 0.01.</p>
+<div class="example">
+<h3>Example: one full generation</h3>
+<div class="scroll"><table><thead><tr><th>Parents</th><th>Cut after</th><th>Children</th><th><span class="m">x</span></th><th>Fitness</th></tr></thead><tbody>
+<tr><td><code>0110</code>·<code>1</code> and <code>1100</code>·<code>0</code></td><td>bit 4</td><td><code>01100</code></td><td>12</td><td>144</td></tr>
+<tr><td></td><td></td><td><code>11001</code></td><td>25</td><td>625</td></tr>
+<tr><td><code>11</code>·<code>000</code> and <code>10</code>·<code>011</code></td><td>bit 2</td><td><code>11011</code></td><td>27</td><td>729</td></tr>
+<tr><td></td><td></td><td><code>10000</code></td><td>16</td><td>256</td></tr>
+</tbody></table></div>
+<p>The total is now 1754 and the average rises from 292.5 to 438.5. The best string improves from 576 to 729.</p>
+<p>Now suppose mutation flips the third bit of <code>10000</code>. It becomes <code>10100</code>, which is 20, with fitness 400.</p>
+</div>
+<p>Crossover mixes what is already in the population. Mutation can bring in something new.</p>
+</section>
+
+<section id="convergence">
+<h2>Convergence and comparison</h2>
+<p>The population <strong>converges</strong> when its strings become alike. That is good if they are alike at the best answer. If it happens too early, at a poor answer, it is called <strong>premature convergence</strong>. Common causes are a small population, very strong selection and too little mutation.</p>
+<figure><div id="ga-viz"></div><figcaption>Six strings, starting with a 0 in the middle position everywhere. Without mutation, 11011 (27) is the best that can ever be made. With mutation, this run reaches 11111 (31).</figcaption></figure>
+<p>In both runs the best string is always copied into the next generation unchanged. This is called <strong>elitism</strong>, and it means the best answer never gets worse.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Hill climbing</th><th>Simulated annealing</th><th>Genetic algorithm</th></tr></thead><tbody>
+<tr><td>States kept</td><td>One</td><td>One</td><td>A population</td></tr>
+<tr><td>New states come from</td><td>Best neighbour</td><td>Random neighbour</td><td>Combining two parents, plus mutation</td></tr>
+<tr><td>Escapes local maxima by</td><td>Restarting</td><td>Accepting bad moves</td><td>Diversity and mutation</td></tr>
+<tr><td>Cost per step</td><td>Low</td><td>Very low</td><td>High: must score the whole population</td></tr>
+</tbody></table></div>
+<p><strong>Typical uses:</strong> timetables, delivery routes, the shape of antennas and engine parts, and choosing settings for other programs. Genetic algorithms do well when you can score a solution easily but have no formula that leads to the best one.</p>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li>Encode, score, select, cross over, mutate, repeat.</li><li><strong>Always choosing only the best.</strong> That destroys diversity and causes premature convergence.</li><li><strong>A very high mutation rate.</strong> The search becomes random.</li><li><strong>Crossover that breaks the rules.</strong> Cutting two city routes can produce one that visits a city twice. Such problems need special crossover operators.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>Fitness values are 10, 30 and 60. What is the roulette-wheel probability of the second?</summary><p>30 / 100 = 0.3.</p></details>
+<details><summary>Cross 10110 and 01001 after bit 3. What are the children?</summary><p>10101 and 01010.</p></details>
+<details><summary>Every string in the population starts with 0. Can crossover ever produce one that starts with 1?</summary><p>No. Only mutation can.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/steps.js"></script>
+<script src="../assets/genetic-algorithms.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greedy search and A*</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="informed-search">
+<div class="page">
+<main>
+<h1>Greedy search and A*</h1>
+<p class="lead">Uninformed search looks in every direction. Informed search uses an estimate of how far the goal is, so it tries promising states first.</p>
+
+<section id="heuristics">
+<h2>Heuristic functions</h2>
+<p>A <strong>heuristic</strong>, written <span class="m">h(n)</span>, estimates the cost of the cheapest path from state <span class="m">n</span> to a goal. It is a guess, but it must be quick to compute. At the goal itself, <span class="m">h = 0</span>.</p>
+<div class="example">
+<h3>Example: driving to Bucharest</h3>
+<p>You are in Romania and want to drive from Arad to Bucharest. You do not know the shortest route yet, but you can measure the straight-line distance on a map. No road is shorter than a straight line, so this is a sensible estimate.</p>
+<p>From Sibiu the straight-line distance is 253 km, so <span class="m">h(\text{Sibiu}) = 253</span>. The best real route from Sibiu is 278 km.</p>
+</div>
+<p>Two more symbols are used throughout this page:</p>
+<ul><li><span class="m">g(n)</span> is the cost already paid to get from the start to <span class="m">n</span>.</li><li><span class="m">f(n)</span> is the score used to choose what to expand next. The lowest score goes first.</li></ul>
+<p>The <strong>frontier</strong> is the list of states we have found but not expanded yet. <strong>Expanding</strong> a state means looking at all its neighbours.</p>
+</section>
+
+<section id="greedy">
+<h2>Greedy best-first search</h2>
+<p>Greedy search always expands the state that <em>looks</em> closest to the goal. It ignores the cost already paid:</p>
+<div class="dm">f(n) = h(n)</div>
+<div class="example">
+<h3>Example: greedy from Arad</h3>
+<ol><li>From Arad we can reach Sibiu (253), Timisoara (329) and Zerind (374). Sibiu has the lowest <span class="m">h</span>.</li><li>From Sibiu we add Fagaras (176), Rimnicu Vilcea (193) and Oradea (380). Fagaras is lowest.</li><li>From Fagaras we reach Bucharest (0), and it is chosen next.</li></ol>
+<p>The path is Arad, Sibiu, Fagaras, Bucharest, with cost 140 + 99 + 211 = <strong>450 km</strong>. This is not the best route. Going through Rimnicu Vilcea and Pitesti costs 418 km.</p>
+</div>
+<p>Greedy search is often fast, but it can be drawn towards a state that looks close and turns out to be expensive.</p>
+</section>
+
+<section id="astar">
+<h2>A* search</h2>
+<p>A* fixes the weakness of greedy search by adding the cost already paid:</p>
+<div class="dm">f(n) = g(n) + h(n)</div>
+<p>So <span class="m">f(n)</span> estimates the total cost of the best route that passes through <span class="m">n</span>.</p>
+<ol><li>Put the start state in the frontier.</li><li>Take out the state with the lowest <span class="m">f</span>.</li><li>If it is the goal, stop.</li><li>Otherwise expand it. Add each new neighbour, or update a neighbour if this route to it is cheaper.</li><li>Go back to step 2.</li></ol>
+
+<h3>Try it: Arad to Bucharest</h3>
+<figure>
+<div class="viz">
+<div class="controls"><button type="button" id="run-astar" aria-pressed="true">A*</button><button type="button" id="run-greedy" aria-pressed="false">Greedy</button><span class="gap"></span><button type="button" id="restart">Restart</button><button type="button" id="prev">Back</button><button type="button" id="next">Next step</button></div>
+<div class="scroll" tabindex="0" role="group" aria-label="Diagram"><svg id="map" viewBox="0 0 640 360" role="img" aria-label="Road map from Arad to Bucharest showing the search so far"></svg></div>
+<ul class="key"><li><svg viewBox="0 0 16 16"><circle class="node current" cx="8" cy="8" r="6"/></svg>Being expanded</li><li><svg viewBox="0 0 16 16"><circle class="node frontier" cx="8" cy="8" r="6"/></svg>In the frontier</li><li><svg viewBox="0 0 16 16"><circle class="node expanded" cx="8" cy="8" r="6"/></svg>Already expanded</li><li><svg viewBox="0 0 16 16"><circle class="node" cx="8" cy="8" r="6"/></svg>Not found yet</li></ul>
+<p class="status" aria-live="polite"><strong id="step"></strong><br><span id="note"></span></p>
+<table><thead><tr><th>Frontier</th><th>g</th><th>h</th><th>f</th></tr></thead><tbody id="frontier"></tbody></table>
+</div>
+<figcaption>Numbers on the roads are distances in km. The grey number beside each city is its straight-line distance to Bucharest. Only part of the map is shown.</figcaption>
+</figure>
+
+<div class="example">
+<h3>The same A* search on paper</h3>
+<p>In an exam, write one row per expansion like this:</p>
+<div class="scroll"><table id="trace"><thead><tr><th>Expand</th><th>f = g + h</th><th>Added or updated in the frontier</th></tr></thead><tbody>
+<tr><td>Arad</td><td>0 + 366 = 366</td><td>Sibiu 393, Timisoara 447, Zerind 449</td></tr>
+<tr><td>Sibiu</td><td>140 + 253 = 393</td><td>Rimnicu Vilcea 413, Fagaras 415, Oradea 671</td></tr>
+<tr><td>Rimnicu Vilcea</td><td>220 + 193 = 413</td><td>Pitesti 417, Craiova 526</td></tr>
+<tr><td>Fagaras</td><td>239 + 176 = 415</td><td>Bucharest 450</td></tr>
+<tr><td>Pitesti</td><td>317 + 100 = 417</td><td>Bucharest improves from 450 to 418</td></tr>
+<tr><td>Bucharest</td><td>418 + 0 = 418</td><td>Goal reached, stop</td></tr>
+</tbody></table></div>
+<p>Bucharest first enters the frontier with cost 450, but A* does not stop there. Pitesti still has a lower score (417), so it is expanded first, and that reveals the 418 km route.</p>
+</div>
+</section>
+
+<section id="admissible">
+<h2>Admissible and consistent heuristics</h2>
+<p>A heuristic is <strong>admissible</strong> if it never overestimates the true remaining cost <span class="m">h^*(n)</span>:</p>
+<div class="dm">h(n) \le h^*(n)</div>
+<p>With an admissible heuristic, A* finds a cheapest path. A state on the best path can never look worse than it really is, so A* will not finish with a more expensive path while the better one is still waiting.</p>
+<div class="example">
+<h3>Example: what goes wrong when h is too high</h3>
+<p>Start at S. There are two routes to the goal G: directly, with cost 3, or through A, with cost 1 + 1 = 2. Suppose we wrongly set <span class="m">h(A) = 5</span>, although the true cost from A is 1.</p>
+<ul><li>A gets <span class="m">f = 1 + 5 = 6</span>.</li><li>G by the direct road gets <span class="m">f = 3 + 0 = 3</span>.</li></ul>
+<p>A* picks G first and returns cost 3. The better route, with cost 2, is missed.</p>
+</div>
+<p>A heuristic is <strong>consistent</strong> if the estimate never drops by more than the cost of the step taken. For every step from <span class="m">n</span> to a neighbour <span class="m">n'</span>:</p>
+<div class="dm">h(n) \le c(n, n') + h(n')</div>
+<div class="example">
+<h3>Example: checking one step</h3>
+<p>From Arad to Sibiu the road is 140 km. Is <span class="m">366 \le 140 + 253</span>? The right side is 393, so yes, this step is consistent.</p>
+</div>
+<p>Every consistent heuristic with <span class="m">h = 0</span> at the goals is also admissible, but an admissible one is not always consistent. With a consistent heuristic, the first time A* expands a state it already has the cheapest path to it, so no state needs to be expanded twice.</p>
+</section>
+
+<section id="accuracy">
+<h2>Effect of heuristic accuracy</h2>
+<p>The closer <span class="m">h</span> is to the true cost, without going over it, the fewer states A* expands. If <span class="m">h = 0</span> everywhere, A* has no guidance and behaves like uniform-cost search.</p>
+<div class="example">
+<h3>Example: two heuristics for the 8-puzzle</h3>
+<div class="boards"><div><p>Start</p><table id="board"><tr><td>1</td><td>5</td><td>2</td></tr><tr><td>4</td><td>6</td><td>8</td></tr><tr><td>7</td><td>3</td><td></td></tr></table></div><div><p>Goal</p><table><tr><td>1</td><td>2</td><td>3</td></tr><tr><td>4</td><td>5</td><td>6</td></tr><tr><td>7</td><td>8</td><td></td></tr></table></div></div>
+<ul style="margin-top:18px"><li><strong>Misplaced tiles:</strong> 2, 3, 5, 6 and 8 are out of place, so <span class="m">h_1 = 5</span>.</li><li><strong>Manhattan distance:</strong> add up how many rows and columns each tile is from home. Tile 2 is 1 away, 3 is 3, 5 is 1, 6 is 1 and 8 is 2, so <span class="m">h_2 = 8</span>.</li></ul>
+<p>The real solution takes 10 moves. Both estimates are admissible, but 8 is closer to 10, so Manhattan distance guides the search better. We say <span class="m">h_2</span> <strong>dominates</strong> <span class="m">h_1</span>, because it is never smaller on any board.</p>
+</div>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<div class="scroll"><table><thead><tr><th></th><th>Greedy best-first</th><th>A*</th></tr></thead><tbody>
+<tr><td>Score</td><td>h(n)</td><td>g(n) + h(n)</td></tr>
+<tr><td>Complete?</td><td>Yes in a finite state space, if repeated states are checked</td><td>Yes, if every step cost is above some fixed positive amount and branching is finite</td></tr>
+<tr><td>Finds the cheapest path?</td><td>No</td><td>Yes, if h is admissible</td></tr>
+<tr><td>Main weakness</td><td>Can commit to an expensive route</td><td>Keeps every reached state in memory</td></tr>
+</tbody></table></div>
+<ul><li><strong>Stopping too early.</strong> Stop when the goal is <em>taken out</em> of the frontier, not when it is first added.</li><li><strong>Adding h along the path.</strong> Only <span class="m">g</span> accumulates. Use <span class="m">h</span> of the current state alone.</li><li><strong>Forgetting to update.</strong> If a cheaper route to a frontier state appears, replace its old <span class="m">g</span> and <span class="m">f</span>.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>A state has g = 12 and h = 7. What scores do greedy search and A* give it?</summary><p>Greedy uses h only, so 7. A* uses 12 + 7 = 19.</p></details>
+<details><summary>The true remaining costs of three states are 4, 6 and 9. Is h = 4, 5, 10 admissible?</summary><p>No. The third estimate, 10, is higher than the true cost, 9. One overestimate is enough to break admissibility.</p></details>
+<details><summary>Why did A* expand Fagaras although it is not on the best route?</summary><p>Its f value was 415, which is less than the best total cost, 418. A* must rule out every state that might still lead to a cheaper path.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/informed-search.js"></script>
+</body>
+</html>

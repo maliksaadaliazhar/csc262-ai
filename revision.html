@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revision and practice problems</title>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-root="">
+<div class="page">
+<main>
+<h1>Revision and practice problems</h1>
+<p class="lead">Formulas, comparisons and practice problems from the whole course. Try each problem on paper before you open the solution.</p>
+
+<section id="map">
+<h2>How the course fits together</h2>
+<p>Every unit answers the same question: how should an agent choose what to do?</p>
+<div class="scroll"><table><thead><tr><th>Unit</th><th>The agent</th><th>Main tools</th></tr></thead><tbody>
+<tr><td>1</td><td>Senses and acts</td><td>PEAS, environment types, agent types</td></tr>
+<tr><td>2</td><td>Searches for a good sequence, state or move</td><td>BFS, UCS, A*, local search, minimax, CSP</td></tr>
+<tr><td>3</td><td>Reasons from what it knows</td><td>Logic, resolution, chaining, Bayes' rule</td></tr>
+<tr><td>4</td><td>Plans with actions described in logic</td><td>STRIPS, planning graphs, HTN</td></tr>
+<tr><td>5</td><td>Learns from data</td><td>Neural networks, backpropagation</td></tr>
+<tr><td>6 and 7</td><td>Works in the real world, responsibly</td><td>Applications, trends, ethics</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="formulas">
+<h2>Formulas to know</h2>
+<div class="scroll"><table><thead><tr><th>Topic</th><th>Formula</th></tr></thead><tbody>
+<tr><td>Uniform-cost search</td><td>expand lowest <span class="m">g(n)</span></td></tr>
+<tr><td>Greedy best-first</td><td>expand lowest <span class="m">h(n)</span></td></tr>
+<tr><td>A*</td><td><span class="m">f(n) = g(n) + h(n)</span></td></tr>
+<tr><td>Admissible</td><td><span class="m">h(n) \le h^*(n)</span></td></tr>
+<tr><td>Consistent</td><td><span class="m">h(n) \le c(n, n') + h(n')</span></td></tr>
+<tr><td>Simulated annealing</td><td>accept a worse move with probability <span class="m">e^{\Delta E / T}</span></td></tr>
+<tr><td>Roulette wheel</td><td><span class="m">P(i) = f_i / \sum_j f_j</span></td></tr>
+<tr><td>Alpha-beta</td><td>prune when <span class="m">\alpha \ge \beta</span></td></tr>
+<tr><td>UCB1</td><td><span class="m">\frac{w}{n} + C\sqrt{\frac{\ln N}{n}}</span></td></tr>
+<tr><td>Implication</td><td><span class="m">P \Rightarrow Q \equiv \neg P \lor Q</span></td></tr>
+<tr><td>Bayes' rule</td><td><span class="m">P(A \mid B) = \frac{P(B \mid A)\,P(A)}{P(B)}</span></td></tr>
+<tr><td>Applying an action</td><td><span class="m">(s - Delete) \cup Add</span></td></tr>
+<tr><td>Regression</td><td><span class="m">(g - Add) \cup Precond</span></td></tr>
+<tr><td>Sigmoid</td><td><span class="m">\sigma(x) = \frac{1}{1 + e^{-x}}</span>, slope <span class="m">out(1 - out)</span></td></tr>
+<tr><td>Output delta</td><td><span class="m">\delta = (out - target)\,out(1 - out)</span></td></tr>
+<tr><td>Weight update</td><td><span class="m">w - \eta\, \delta\, input</span></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="compare">
+<h2>Algorithms side by side</h2>
+<div class="scroll"><table><thead><tr><th>Search</th><th>Chooses</th><th>Complete?</th><th>Optimal?</th><th>Space</th></tr></thead><tbody>
+<tr><td>BFS</td><td>Oldest</td><td>Yes</td><td>If costs are equal</td><td><span class="m">O(b^d)</span></td></tr>
+<tr><td>Uniform-cost</td><td>Lowest <span class="m">g</span></td><td>Yes</td><td>Yes</td><td><span class="m">O(b^{1+\lfloor C^*/\epsilon \rfloor})</span></td></tr>
+<tr><td>DFS</td><td>Newest</td><td>No</td><td>No</td><td><span class="m">O(bm)</span></td></tr>
+<tr><td>Iterative deepening</td><td>Newest, with a growing limit</td><td>Yes</td><td>If costs are equal</td><td><span class="m">O(bd)</span></td></tr>
+<tr><td>Greedy</td><td>Lowest <span class="m">h</span></td><td>In finite spaces</td><td>No</td><td>Up to every reached state</td></tr>
+<tr><td>A*</td><td>Lowest <span class="m">g + h</span></td><td>Yes</td><td>If <span class="m">h</span> is admissible</td><td>Every reached state</td></tr>
+</tbody></table></div>
+<p>This assumes finite branching, step costs above some positive minimum for UCS and A*, and checks for repeated states in greedy search.</p>
+<div class="scroll"><table><thead><tr><th>Pair that is easy to confuse</th><th>The difference</th></tr></thead><tbody>
+<tr><td>Known / observable</td><td>You know the rules / you can see the state</td></tr>
+<tr><td>Admissible / consistent</td><td>Never too high overall / never drops by more than the step cost</td></tr>
+<tr><td>Minimax / alpha-beta</td><td>Same answer; alpha-beta examines fewer leaves</td></tr>
+<tr><td>MRV / least constraining value</td><td>Chooses the variable / chooses its value</td></tr>
+<tr><td><span class="m">\Rightarrow</span> / <span class="m">\models</span></td><td>Symbol inside a sentence / statement about sentences</td></tr>
+<tr><td>Forward / backward chaining</td><td>From facts / from a goal</td></tr>
+<tr><td>Progression / regression</td><td>From the start / from the goal</td></tr>
+<tr><td>Classification / clustering</td><td>With labels / without labels</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="problems">
+<h2>Practice problems</h2>
+<h3>Unit 1</h3>
+<div class="example">
+<h3>Problem 1: a chess program that plays online with a clock</h3>
+<p>Give its PEAS description and classify the environment.</p>
+</div>
+<details><summary>Solution</summary><p><strong>PEAS:</strong> performance: games won, time used; environment: board, opponent, clock; actuators: sending moves; sensors: receiving the opponent's moves and the clock. <strong>Environment:</strong> fully observable, deterministic, sequential, semi-static because the clock runs, discrete, multi-agent and known.</p></details>
+<h3>Unit 2</h3>
+<div class="example">
+<h3>Problem 2: A*</h3>
+<p>The edges are S–A 2, S–B 3, A–C 3, B–C 1 and C–G 4. The heuristic is h(S) = 7, h(A) = 5, h(B) = 5, h(C) = 4 and h(G) = 0. Find the path from S to G and list the order of expansion.</p>
+</div>
+<details><summary>Solution</summary><p>Expand S: A has f = 2 + 5 = 7 and B has f = 3 + 5 = 8. Expand A: C has f = 5 + 4 = 9. Expand B: C improves to f = 4 + 4 = 8. Expand C: G has f = 8 + 0 = 8. Take out G and stop. The path is S, B, C, G with cost 8.</p></details>
+<div class="example">
+<h3>Problem 3: minimax and alpha-beta</h3>
+<p>MAX has three moves. They lead to MIN nodes with leaves (4, 7), (2, 9) and (6, 8). Find the value of the root. Which leaves does alpha-beta skip, going from left to right?</p>
+</div>
+<details><summary>Solution</summary><p>The MIN nodes are worth 4, 2 and 6, so the root is 6 and MAX takes the third move. After the first node, α = 4. In the second node the first leaf is 2, so β = 2 and α ≥ β: leaf 9 is skipped. In the third node, 6 and 8 must both be examined. So 5 of the 6 leaves are examined.</p></details>
+<div class="example">
+<h3>Problem 4: genetic algorithm</h3>
+<p>Three strings have fitness 20, 30 and 50. Find their roulette-wheel probabilities. Then cross <code>110100</code> and <code>001011</code> after bit 4.</p>
+</div>
+<details><summary>Solution</summary><p>The total is 100, so the probabilities are 0.2, 0.3 and 0.5. The children are <code>110111</code> and <code>001000</code>.</p></details>
+<div class="example">
+<h3>Problem 5: CSP</h3>
+<p>A, B and C each have domain {1, 2, 3}, with A &lt; B and B &lt; C. Use backtracking with forward checking, starting with A = 1.</p>
+</div>
+<details><summary>Solution</summary><p>A = 1 leaves B with {2, 3}. Try B = 2, which leaves C with {3}. C = 3 completes the solution: 1, 2, 3. If you try B = 3, C has nothing left, so you must backtrack.</p></details>
+<h3>Unit 3</h3>
+<div class="example">
+<h3>Problem 6: resolution</h3>
+<p>The KB is P ⇒ Q, Q ⇒ R and P. Prove R.</p>
+</div>
+<details><summary>Solution</summary><p>The clauses are ¬P ∨ Q, ¬Q ∨ R, P and the negated goal ¬R. Resolve ¬R with ¬Q ∨ R to get ¬Q. Resolve ¬Q with ¬P ∨ Q to get ¬P. Resolve ¬P with P to get the empty clause. So R is proved.</p></details>
+<div class="example">
+<h3>Problem 7: first-order logic</h3>
+<p>Translate: (a) Every student takes some course. (b) No teacher is absent. (c) There is a course that every student takes.</p>
+</div>
+<details><summary>Solution</summary><p>(a) ∀x Student(x) ⇒ ∃y Course(y) ∧ Takes(x, y). (b) ∀x Teacher(x) ⇒ ¬Absent(x). (c) ∃y Course(y) ∧ ∀x (Student(x) ⇒ Takes(x, y)).</p></details>
+<div class="example">
+<h3>Problem 8: Bayes' rule</h3>
+<p>Machine A makes 60% of all parts, and 2% of its parts are faulty. Machine B makes 40%, and 5% of its parts are faulty. A part is faulty. How likely is it that A made it?</p>
+</div>
+<details><summary>Solution</summary><p>P(faulty) = 0.6 × 0.02 + 0.4 × 0.05 = 0.012 + 0.020 = 0.032. P(A | faulty) = 0.012 / 0.032 = 0.375.</p></details>
+<h3>Unit 4</h3>
+<div class="example">
+<h3>Problem 9: blocks world</h3>
+<p>Initial state: On(A, B), On(B, Table), Clear(A). The goal is On(B, A). Find a plan, using Move(b, x, y).</p>
+</div>
+<details><summary>Solution</summary><p>First Move(A, B, Table). It needs On(A, B) and Clear(A). Now On(A, Table), On(B, Table), Clear(A) and Clear(B) are true. Then Move(B, Table, A). It needs On(B, Table), Clear(B) and Clear(A). The goal holds.</p></details>
+<h3>Unit 5</h3>
+<div class="example">
+<h3>Problem 10: one neuron, one update</h3>
+<p>A sigmoid neuron has inputs 1 and 2, weights 0.3 and −0.1, and bias 0.1. The target is 1 and the learning rate is 1. Find the output, the delta and the new weights.</p>
+</div>
+<details><summary>Solution</summary><p>net = 0.3 − 0.2 + 0.1 = 0.2, so out = 0.5498. δ = (0.5498 − 1) × 0.5498 × 0.4502 = −0.1114. The new weights are 0.3 + 0.1114 × 1 = 0.4114 and −0.1 + 0.1114 × 2 = 0.1229.</p></details>
+<h3>Units 6 and 7</h3>
+<div class="example">
+<h3>Problem 11: a short discussion</h3>
+<p>A university wants AI to decide which students get a scholarship. Name two risks and one safeguard for each.</p>
+</div>
+<details><summary>Solution</summary><p>For example: <strong>bias</strong> from past decisions, so measure the results for each group before use; and <strong>lack of transparency</strong>, so give every applicant the reasons and let a person review each decision.</p></details>
+</section>
+
+<section id="exam">
+<h2>In the exam</h2>
+<ul><li><strong>Show each step.</strong> For a search, write one row per expansion. For a game tree, write the value beside each node.</li><li><strong>Say which convention you use</strong>, such as when you test for the goal or how you break ties. Alphabetical order is a common choice.</li><li><strong>Name the type first</strong> in a definition question, then give an example.</li><li><strong>Check your answer</strong> against something simple: probabilities add up to 1, a path cost is the sum of its edges, and an admissible h is never above the true cost.</li><li><strong>Ask your teacher what the mid-term covers.</strong> The course plan is not consistent about whether it includes the first lectures on logic.</li></ul>
+</section>
+</main>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/syllabus.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

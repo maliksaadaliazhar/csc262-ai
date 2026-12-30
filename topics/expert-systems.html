@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rule-based expert systems</title>
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-topic="expert-systems">
+<div class="page">
+<main>
+<h1>Rule-based expert systems</h1>
+<p class="lead">An expert system stores the knowledge of a human specialist as if-then rules and uses them to give advice.</p>
+
+<section id="architecture">
+<h2>Architecture</h2>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Diagram"><svg viewBox="0 0 640 300" role="img" aria-label="Expert system architecture" style="min-width:500px;max-width:736px"><rect class="node " x="20" y="120" width="100" height="60" rx="3"/><text x="70" y="155" font-size="15" text-anchor="middle" class="">User</text><rect class="node " x="160" y="120" width="110" height="60" rx="3"/><text x="215" y="146" font-size="15" text-anchor="middle" class="">User</text><text x="215" y="164" font-size="15" text-anchor="middle" class="">interface</text><rect class="node frontier" x="325" y="120" width="130" height="60" rx="3"/><text x="390" y="146" font-size="15" text-anchor="middle" class="">Inference</text><text x="390" y="164" font-size="15" text-anchor="middle" class="">engine</text><rect class="node " x="315" y="17" width="150" height="56" rx="3"/><text x="390" y="41" font-size="15" text-anchor="middle" class="">Knowledge base</text><text x="390" y="59" font-size="15" text-anchor="middle" class="">(rules)</text><rect class="node " x="315" y="227" width="150" height="56" rx="3"/><text x="390" y="251" font-size="15" text-anchor="middle" class="">Working memory</text><text x="390" y="269" font-size="15" text-anchor="middle" class="">(facts)</text><rect class="node " x="505" y="120" width="120" height="60" rx="3"/><text x="565" y="146" font-size="15" text-anchor="middle" class="">Explanation</text><text x="565" y="164" font-size="15" text-anchor="middle" class="">facility</text><path class="arrow" d="M120 142L160 142"/><path class="tip" d="M160 142L150.8 138.1L150.8 145.9z"/><path class="arrow" d="M160 160L120 160"/><path class="tip" d="M120 160L129.2 163.9L129.2 156.1z"/><path class="arrow" d="M270 142L325 142"/><path class="tip" d="M325 142L315.8 138.1L315.8 145.9z"/><path class="arrow" d="M325 160L270 160"/><path class="tip" d="M270 160L279.2 163.9L279.2 156.1z"/><path class="arrow" d="M390 73L390 120"/><path class="tip" d="M390 120L393.9 110.8L386.1 110.8z"/><path class="arrow" d="M383 180L383 227"/><path class="tip" d="M383 227L386.9 217.8L379.1 217.8z"/><path class="arrow" d="M397 227L397 180"/><path class="tip" d="M397 180L393.1 189.2L400.9 189.2z"/><path class="arrow" d="M455 150L505 150"/><path class="tip" d="M505 150L495.8 146.1L495.8 153.9z"/></svg></div><figcaption>The inference engine applies the rules to the known facts.</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>Part</th><th>Job</th><th>In a car-repair system</th></tr></thead><tbody>
+<tr><td>Knowledge base</td><td>Stores the rules</td><td>IF the engine is silent AND the lights are dim THEN the battery is weak</td></tr>
+<tr><td>Working memory</td><td>Stores the facts about this case</td><td>"engine silent", "lights dim"</td></tr>
+<tr><td>Inference engine</td><td>Matches rules to facts and draws conclusions</td><td>Finds that the rule above applies</td></tr>
+<tr><td>Explanation facility</td><td>Answers "why?" and "how?"</td><td>"I concluded this because of rule R1"</td></tr>
+<tr><td>User interface</td><td>Asks questions and shows advice</td><td>"Are the lights dim?"</td></tr>
+</tbody></table></div>
+<p>The knowledge is kept separate from the inference engine. So you can change the rules without rewriting the program, or use the same engine for a different subject. An engine sold without any rules is called an <strong>expert system shell</strong>.</p>
+</section>
+
+<section id="chaining">
+<h2>Forward and backward chaining</h2>
+<p>A <strong>production system</strong> is a set of if-then rules with a working memory. It can run in two directions.</p>
+<ul><li><strong>Forward chaining</strong> is <strong>data-driven</strong>. Start from the facts, fire every rule that matches, add the conclusions, and repeat until nothing new appears.</li><li><strong>Backward chaining</strong> is <strong>goal-driven</strong>. Start from a question, find a rule that concludes it, and try to prove the conditions of that rule.</li></ul>
+<figure><div id="rules-viz"></div><figcaption>The user reports two facts: the engine is silent and the lights are dim. The highlighted rule is the one being used.</figcaption></figure>
+<div class="example">
+<h3>Example: which direction?</h3>
+<ul><li><strong>A factory alarm</strong> receives sensor readings all the time and must notice anything important. Use forward chaining, because there is data but no particular question.</li><li><strong>A doctor's assistant</strong> asks "does this patient have malaria?" Use backward chaining. It asks only for the facts it needs.</li></ul>
+</div>
+<div class="scroll"><table><thead><tr><th></th><th>Forward chaining</th><th>Backward chaining</th></tr></thead><tbody>
+<tr><td>Starts from</td><td>Facts</td><td>A goal</td></tr>
+<tr><td>Good for</td><td>Monitoring, planning, control</td><td>Diagnosis, answering a question</td></tr>
+<tr><td>Risk</td><td>Draws many conclusions nobody needs</td><td>Wastes time on goals that cannot be proved</td></tr>
+<tr><td>Example system</td><td>CLIPS</td><td>MYCIN</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="conflict">
+<h2>Conflict resolution and MYCIN</h2>
+<p>Often several rules match at once. They form the <strong>conflict set</strong>, and <strong>conflict resolution</strong> decides which one fires first. Common strategies are:</p>
+<ul><li><strong>Priority:</strong> the rule with the highest number given by the designer.</li><li><strong>Specificity:</strong> the rule with the most conditions, because it fits the case more closely.</li><li><strong>Recency:</strong> the rule that uses the newest facts.</li><li><strong>Refraction:</strong> do not fire the same rule twice on the same facts.</li></ul>
+<div class="example">
+<h3>Example: specificity</h3>
+<ul><li>R1: IF it is a bird THEN it can fly.</li><li>R2: IF it is a bird AND it is a penguin THEN it cannot fly.</li></ul>
+<p>The facts are "bird" and "penguin", so both rules match. R2 has more conditions, so it fires first, and that gives the right answer.</p>
+</div>
+<p><strong>MYCIN</strong> was developed at Stanford in the 1970s to identify bacteria that cause serious infections and to recommend antibiotics. It had around 600 rules, used backward chaining, and gave each conclusion a <strong>certainty factor</strong>. In tests its advice was comparable to that of specialists, but it was never used in routine care. <strong>CLIPS</strong> is an expert system shell developed at NASA in the 1980s, based on forward chaining.</p>
+<div class="scroll"><table><thead><tr><th>Strengths</th><th>Weaknesses</th></tr></thead><tbody>
+<tr><td>Can explain its reasoning</td><td>Collecting rules from experts is slow</td></tr>
+<tr><td>Consistent and always available</td><td>Does not learn by itself</td></tr>
+<tr><td>Works without large datasets</td><td>Fails outside its narrow area, and large rule sets are hard to maintain</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="summary">
+<h2>Summary and common mistakes</h2>
+<ul><li><strong>Mixing up the knowledge base and working memory.</strong> Rules are permanent. Facts belong to the current case.</li><li><strong>Mixing up the directions.</strong> Forward goes from facts to conclusions. Backward goes from a goal to facts.</li><li><strong>Forgetting to repeat.</strong> A new conclusion may make another rule match.</li></ul>
+</section>
+
+<section id="check">
+<h2>Check yourself</h2>
+<details><summary>Rules: A and B give C; C gives D. Facts: A, B. What does forward chaining add, and in what order?</summary><p>C, then D.</p></details>
+<details><summary>With the same rules, how does backward chaining prove D?</summary><p>To prove D it needs C. To prove C it needs A and B. Both are facts, so D is proved.</p></details>
+<details><summary>Which part of the system lets you ask "why did you say that?"</summary><p>The explanation facility.</p></details>
+</section>
+</main>
+</div>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/syllabus.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/steps.js"></script>
+<script src="../assets/expert-systems.js"></script>
+</body>
+</html>
